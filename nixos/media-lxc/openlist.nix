@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   stateDir = "/var/lib/openlist";
   openlist = import ./openlist-package.nix { inherit pkgs; };
@@ -14,7 +19,9 @@ in
     ];
     wants = [ "network-online.target" ];
     unitConfig.RequiresMountsFor = [ "/mnt/data" ];
-    environment.TZ = "Asia/Shanghai";
+    environment = config.networking.proxy.envVars // {
+      TZ = "Asia/Shanghai";
+    };
     serviceConfig = {
       User = "chin39";
       Group = "users";
