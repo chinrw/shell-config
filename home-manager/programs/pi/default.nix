@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  hostname,
   ...
 }:
 let
@@ -43,7 +42,6 @@ let
         contextWindow = 1000000;
       });
   extensionSettings = import ./extension-settings.nix;
-  sharedAgentInstructions = import ../agent-instructions { inherit lib pkgs; };
 in
 {
   programs.pi-coding-agent = {
@@ -107,14 +105,6 @@ in
       "app.session.toggleNamedFilter" = [ "alt+n" ];
       "app.models.toggleProvider" = [ "alt+shift+t" ];
     };
-  };
-
-  home.activation.piAgentsMd = sharedAgentInstructions.mkActivation {
-    inherit hostname;
-    homeDirectory = config.home.homeDirectory;
-    tool = "Pi";
-    directory = config.programs.pi-coding-agent.configDir;
-    source = "shell-config/home-manager/programs/pi/";
   };
 
   # Keep local preferences and providers, but enforce declared model limits.

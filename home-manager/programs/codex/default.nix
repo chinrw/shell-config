@@ -1,11 +1,3 @@
-# ~/.codex/AGENTS.md — Codex's user-scope instruction file, the counterpart to
-# ~/.claude/CLAUDE.md.
-#
-# Not managed with home.file: that produces a read-only store symlink, and the
-# same path has to absorb host-local additions. Assembled in activation from
-# the Nix base plus an untracked AGENTS.local.md, mirroring how CLAUDE.md is
-# built in ../claude-code/default.nix.
-#
 # Codex writes config.toml at runtime, so declared preferences must be merged
 # into a writable file rather than linked from the Nix store.
 {
@@ -13,7 +5,6 @@
   inputs,
   lib,
   pkgs,
-  hostname,
   ...
 }:
 let
@@ -23,7 +14,6 @@ let
     mkdir -p "$HOME/.local/bin" "$out/share/zsh/site-functions"
     ${codexPackage}/bin/codex completion zsh > "$out/share/zsh/site-functions/_codex"
   '';
-  sharedAgentInstructions = import ../agent-instructions { inherit lib pkgs; };
   renameHook = pkgs.writeShellApplication {
     name = "codex-rename-first-turn";
     runtimeInputs = [
@@ -109,16 +99,5 @@ in
         }
       ];
     };
-  };
-
-  # The activation below rewrites AGENTS.md on every switch. Say so in the file
-  # itself: ~/.codex/AGENTS.md is the path Codex documents, so it is the one a
-  # person or an agent will hand-edit unless told otherwise.
-  home.activation.codexAgentsMd = sharedAgentInstructions.mkActivation {
-    inherit hostname;
-    homeDirectory = config.home.homeDirectory;
-    tool = "Codex";
-    directory = "${config.home.homeDirectory}/.codex";
-    source = "shell-config/home-manager/programs/codex/";
   };
 }

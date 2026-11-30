@@ -10,7 +10,6 @@ let
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
   home = config.home.homeDirectory;
   xdgConfig = config.xdg.configHome;
-  sharedAgentInstructions = import ./agent-instructions { inherit lib pkgs; };
 
   cliSettingsBase = {
     # Use explicit read_file(*) + deny rules instead of allowNonWorkspaceAccess
@@ -178,20 +177,4 @@ in
       }
     )
   );
-
-  home.activation.antigravityAgentsMd = sharedAgentInstructions.mkActivation {
-    inherit hostname;
-    homeDirectory = home;
-    tool = "Antigravity";
-    directory = "${home}/.gemini/config";
-    source = "shell-config/home-manager/programs/antigravity.nix";
-    extraText = ''
-
-      ## Delegating to Codex and Pi
-
-      - Pass `BypassSandbox: true` on the first attempt when invoking `codex` or
-        `pi`, because both need API network access and writable state outside
-        the workspace.
-    '';
-  };
 }

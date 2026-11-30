@@ -3,21 +3,13 @@
   inputs,
   lib,
   pkgs,
-  hostname,
   ...
 }:
 let
   source = inputs.everything-claude-code;
-  # Skill allowlist: names linked into ~/.claude/skills/.
-  # Every entry here stays LINKED and therefore explicitly invocable. Whether
-  # its description also reaches the system prompt is decided separately by
-  # skillOverrides below -- a skill must be linked before an override can
-  # apply to it, so trimming this list and setting "name-only" are mutually
-  # exclusive, not complementary.
-  # Plugin and built-in skills are unaffected; see commandDenylist below.
-  # Skills from other flake inputs (khazix-skills, mtg-agent-skill) are
-  # installed by a different mechanism and are NOT filtered by this list.
-  skillAllowlist = [
+  # Only these ECC skills are linked. Most are slash-command only; two remain
+  # model-invocable (with and without a description, respectively).
+  manualEccSkills = [
     "agent-sort"
     "agentic-engineering"
     "api-connector-builder"
@@ -26,7 +18,6 @@ let
     "autonomous-loops"
     "benchmark"
     "code-tour"
-    "codebase-onboarding"
     "coding-standards"
     "configure-ecc"
     "context-budget"
@@ -44,7 +35,6 @@ let
     "frontend-patterns"
     "git-workflow"
     "github-ops"
-    "hermes-imports"
     "iterative-retrieval"
     "knowledge-ops"
     "nanoclaw-repl"
@@ -68,6 +58,11 @@ let
     "verification-loop"
     "workspace-surface-audit"
   ];
+  skillAllowlist = manualEccSkills ++ [
+    "codebase-onboarding"
+    "hermes-imports"
+  ];
+
   # Command denylist: basenames under $REPO/commands/ NOT linked into
   # ~/.claude/commands/. Commands are otherwise linked wholesale (no
   # allowlist). Use this to drop commands that duplicate Claude Code
@@ -106,24 +101,6 @@ let
   commandDenylistShell = lib.concatStringsSep " " commandDenylist;
 
   ruleDenylistShell = lib.concatStringsSep " " ruleDenylist;
-
-  sharedAgentInstructions = import ../agent-instructions { inherit lib pkgs; };
-  # The activation below rewrites CLAUDE.md on every switch. Say so in the file
-  # itself: the pointer to CLAUDE.local.md otherwise lives only in that file,
-  # which is the one nobody opens before hand-editing CLAUDE.md.
-  claudeInstructionsActivation = sharedAgentInstructions.assemble {
-    inherit hostname;
-    homeDirectory = config.home.homeDirectory;
-    tool = "Claude";
-    directory = "${config.home.homeDirectory}/.claude";
-    filename = "CLAUDE.md";
-    localFilename = "CLAUDE.local.md";
-    source = "shell-config/home-manager/programs/claude-code/";
-  };
-  claudeAssetsDependencies = [
-    "linkGeneration"
-    "sharedAgentInstructions"
-  ];
 
   # statusLine wrapper for the claude-hud plugin. The plugin is installed by
   # Claude Code itself into ~/.claude/plugins/cache/<marketplace>/claude-hud/<version>/,
@@ -176,7 +153,8 @@ let
     "pyright-lsp@claude-plugins-official" = true;
     "clangd-lsp@claude-plugins-official" = true;
     "andrej-karpathy-skills@karpathy-skills" = true;
-    "mattpocock-skills@mattpocock" = true;
+    # Old hosts may still have the plugin installed; shared skills replace it.
+    "mattpocock-skills@mattpocock" = false;
     "superpowers@claude-plugins-official" = false;
     "github@claude-plugins-official" = true;
     "codex@openai-codex" = false;
@@ -195,30 +173,9 @@ let
   # pluginBootstrapActivation — the settings key only declares a trusted name
   # for the CLI, it never clones the marketplace repo.
   declaredMarketplaces = {
-    karpathy-skills = {
-      source = {
-        source = "github";
-        repo = "forrestchang/andrej-karpathy-skills";
-      };
-    };
-    mattpocock = {
-      source = {
-        source = "github";
-        repo = "mattpocock/skills";
-      };
-    };
-    claude-hud = {
-      source = {
-        source = "github";
-        repo = "jarrodwatts/claude-hud";
-      };
-    };
-    openai-codex = {
-      source = {
-        source = "github";
-        repo = "openai/codex-plugin-cc";
-      };
-    };
+    karpathy-skills = "forrestchang/andrej-karpathy-skills";
+    claude-hud = "jarrodwatts/claude-hud";
+    openai-codex = "openai/codex-plugin-cc";
   };
 
   # Structural settings Nix always owns. These are re-asserted on every switch
@@ -236,9 +193,13 @@ let
     enabledPlugins = declaredPlugins // builtinPlugins;
     # Third-party marketplaces default to no auto-update, which would freeze
     # their plugins at the version first installed.
-    extraKnownMarketplaces = lib.mapAttrs (
-      _name: mp: mp // { autoUpdate = true; }
-    ) declaredMarketplaces;
+    extraKnownMarketplaces = lib.mapAttrs (_name: repo: {
+      source = {
+        source = "github";
+        inherit repo;
+      };
+      autoUpdate = true;
+    }) declaredMarketplaces;
     # The claude-code-nix wrapper sets DISABLE_AUTOUPDATER=1 because the CLI
     # cannot replace itself in the store, and that also turns off the plugin
     # auto-update pass. This re-enables the plugin pass only.
@@ -267,112 +228,39 @@ let
       # model, org kill switch), the CLI falls back to default mode with a
       # notice.
       defaultMode = "auto";
-      deny = [
-        "Read(.env)"
-        "Read(.env.*)"
-        "Read(id_rsa)"
-        "Read(credentials.json)"
-        "Read(.git/**)"
-        "Read(~/.ssh/**)"
-        "Edit(.env)"
-        "Edit(.env.*)"
-        "Edit(id_rsa)"
-        "Edit(credentials.json)"
-        "Edit(.git/**)"
-        "Edit(~/.ssh/**)"
-      ];
+      deny =
+        lib.concatMap
+          (
+            action:
+            map (path: "${action}(${path})") [
+              ".env"
+              ".env.*"
+              "id_rsa"
+              "credentials.json"
+              ".git/**"
+              "~/.ssh/**"
+            ]
+          )
+          [
+            "Read"
+            "Edit"
+          ];
     };
-    # Per-skill listing overrides. From Claude Code's own settings schema:
-    #   absent                = listed with description; model may auto-invoke.
-    #   "name-only"           = listed without description; model may still
-    #                           auto-invoke it by name. Costs ~4-5 tokens.
-    #   "user-invocable-only" = hidden from the model entirely, `/name` still
-    #                           works. Costs nothing.
-    #   "off"                 = hidden from both; `/name` stops working.
-    #
-    # Audited over 311 recorded sessions: the only ECC skills ever invoked are
-    # codebase-onboarding (1) and hermes-imports (4). neat-freak (9) ships from
-    # a different flake input and is not affected by this list.
-    #
-    # Everything below is "user-invocable-only": reachable on demand via
-    # `/<name>`, invisible to the model, zero resident tokens. The tradeoff is
-    # that these skills can no longer delegate to each other via the Skill tool
-    # (72 such references exist among them). That is acceptable because none has
-    # ever been invoked -- but if you start using one, flip whichever skill it
-    # delegates to back to "name-only" so the model can reach it.
-    #
-    # hermes-imports is the exception: transcripts show it is model-invoked
-    # (4 sessions) rather than slash-invoked, so hiding it from the model would
-    # stop it firing. It stays "name-only".
-    # codebase-onboarding is also model-invoked, and keeps its description.
-    skillOverrides = {
-      "hermes-imports" = "name-only";
-
-      # khazix-skills. Installed via home.file, NOT via skillAllowlist,
-      # so these keys are deliberately absent from that list. Their descriptions
-      # are natural-language trigger text, so hiding them from the model also
-      # stops the Chinese-phrase auto-triggering they were written for --
-      # invoke them with `/<name>` instead. Note hv-analysis points at
-      # khazix-writer for style definitions; with both hidden from the model
-      # that pointer resolves by reading the file, not by Skill invocation.
-      #
-      # The sibling khazix/mtg skills fable-writing, mtg-card-evaluation and
-      # mtg-deck-analysis need no entry: they set `disable-model-invocation:
-      # true` in their own frontmatter, which Claude Code already resolves to
-      # user-invocable-only (source: "author").
-      "aihot" = "user-invocable-only";
-      "hv-analysis" = "user-invocable-only";
-      "khazix-writer" = "user-invocable-only";
-      "storage-analyzer" = "user-invocable-only";
-
-      "agent-sort" = "user-invocable-only";
-      "agentic-engineering" = "user-invocable-only";
-      "api-connector-builder" = "user-invocable-only";
-      "automation-audit-ops" = "user-invocable-only";
-      "autonomous-agent-harness" = "user-invocable-only";
-      "autonomous-loops" = "user-invocable-only";
-      "benchmark" = "user-invocable-only";
-      "code-tour" = "user-invocable-only";
-      "coding-standards" = "user-invocable-only";
-      "configure-ecc" = "user-invocable-only";
-      "context-budget" = "user-invocable-only";
-      "continuous-agent-loop" = "user-invocable-only";
-      "continuous-learning-v2" = "user-invocable-only";
-      "council" = "user-invocable-only";
-      "dashboard-builder" = "user-invocable-only";
-      "design-system" = "user-invocable-only";
-      "django-patterns" = "user-invocable-only";
-      "documentation-lookup" = "user-invocable-only";
-      "ecc-guide" = "user-invocable-only";
-      "ecc-tools-cost-audit" = "user-invocable-only";
-      "eval-harness" = "user-invocable-only";
-      "exa-search" = "user-invocable-only";
-      "frontend-patterns" = "user-invocable-only";
-      "git-workflow" = "user-invocable-only";
-      "github-ops" = "user-invocable-only";
-      "iterative-retrieval" = "user-invocable-only";
-      "knowledge-ops" = "user-invocable-only";
-      "nanoclaw-repl" = "user-invocable-only";
-      "plan-orchestrate" = "user-invocable-only";
-      "plankton-code-quality" = "user-invocable-only";
-      "product-capability" = "user-invocable-only";
-      "project-flow-ops" = "user-invocable-only";
-      "python-patterns" = "user-invocable-only";
-      "python-testing" = "user-invocable-only";
-      "ralphinho-rfc-pipeline" = "user-invocable-only";
-      "research-ops" = "user-invocable-only";
-      "rust-patterns" = "user-invocable-only";
-      "search-first" = "user-invocable-only";
-      "security-bounty-hunter" = "user-invocable-only";
-      "security-review" = "user-invocable-only";
-      "security-scan" = "user-invocable-only";
-      "skill-stocktake" = "user-invocable-only";
-      "strategic-compact" = "user-invocable-only";
-      "tdd-workflow" = "user-invocable-only";
-      "terminal-ops" = "user-invocable-only";
-      "verification-loop" = "user-invocable-only";
-      "workspace-surface-audit" = "user-invocable-only";
-    };
+    # codebase-onboarding keeps its description. hermes-imports remains
+    # callable by the model without adding its description to the prompt.
+    skillOverrides =
+      lib.genAttrs (
+        manualEccSkills
+        ++ [
+          "aihot"
+          "hv-analysis"
+          "khazix-writer"
+          "storage-analyzer"
+        ]
+      ) (_: "user-invocable-only")
+      // {
+        hermes-imports = "name-only";
+      };
   };
 
   # Runtime-mutable defaults. Seeded into settings.json only when the file does
@@ -469,7 +357,7 @@ let
   bootstrapMarketplaces = {
     claude-plugins-official = "anthropics/claude-plugins-official";
   }
-  // lib.mapAttrs (_name: mp: mp.source.repo) declaredMarketplaces;
+  // declaredMarketplaces;
 
   bootstrapPlugins = lib.attrNames (lib.filterAttrs (_name: enabled: enabled) declaredPlugins);
 
@@ -539,156 +427,125 @@ in
     force = true;
   };
 
-  # mtg-agent-skill repo contains two sibling skills at its root.
-  # Map each subfolder into its own ~/.claude/skills/<name> location so the
-  # folder name matches the `name:` field in each SKILL.md frontmatter.
-  home.file.".claude/skills/mtg-deck-analysis" = {
-    source = "${inputs.mtg-agent-skill}/mtg-deck-analysis";
-    recursive = true;
-  };
-
-  home.file.".claude/skills/mtg-card-evaluation" = {
-    source = "${inputs.mtg-agent-skill}/mtg-card-evaluation";
-    recursive = true;
-  };
-
-  # Map each subfolder into ~/.claude/skills/<name> so the folder name matches
-  # the `name:` field in its SKILL.md frontmatter.
-  home.file.".claude/skills/hv-analysis" = {
-    source = "${inputs.khazix-skills}/hv-analysis";
-    recursive = true;
-  };
-
-  home.file.".claude/skills/khazix-writer" = {
-    source = "${inputs.khazix-skills}/khazix-writer";
-    recursive = true;
-  };
-
-  home.file.".claude/skills/storage-analyzer" = {
-    source = "${inputs.khazix-skills}/storage-analyzer";
-    recursive = true;
-  };
-
-  home.activation.claudeCodeAssets = lib.hm.dag.entryAfter claudeAssetsDependencies (
+  home.activation.claudeCodeAssets = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     ''
-          REPO="${source}"
-          CLAUDE="${config.home.homeDirectory}/.claude"
+      REPO="${source}"
+      CLAUDE="${config.home.homeDirectory}/.claude"
 
-          link_children() {
-            local src="$1"
-            local dst="$2"
-            # Optional 3rd arg: space-separated allowlist of basenames to keep.
-            # When set, names outside the list are skipped and any existing
-            # symlink at that target is removed so home-manager prunes
-            # previously-linked entries.
-            local allowlist="''${3-}"
-            # Optional 4th arg: space-separated denylist of basenames to skip
-            # even when no allowlist is set — used to drop commands that
-            # duplicate Claude Code built-ins. An entry may name a path inside
-            # a subdirectory ("common/git-workflow.md"); see the recursion below.
-            local denylist="''${4-}"
-            [ -d "$src" ] || return 0
-            run mkdir -p "$dst"
-            if [ -L "$dst" ]; then
-              run rm "$dst"
-              run mkdir -p "$dst"
-            fi
-            # Sweep stale symlinks. (a) Links into the current $REPO whose
-            # target no longer exists (entries pruned/renamed upstream).
-            # (b) ANY link into the legacy ~/Documents/play/everything-claude-code
-            # clone — that path is no longer the managed source, so such links
-            # are always stale even when the old clone still exists on disk.
-            run ${pkgs.findutils}/bin/find "$dst" -maxdepth 1 -type l \
-              -lname "$REPO/*" \
-              -exec sh -c '[ ! -e "$1" ] && rm "$1"' _ {} \;
-            run ${pkgs.findutils}/bin/find "$dst" -maxdepth 1 -type l \
-              -lname "*/Documents/play/everything-claude-code/*" \
-              -delete
-            for entry in "$src"/*; do
-              [ -e "$entry" ] || continue
-              local name target
-              name=$(basename "$entry")
-              target="$dst/$name"
-              if [ -n "$allowlist" ]; then
-                case " $allowlist " in
-                  *" $name "*) ;;
-                  *)
-                    # Not in allowlist: drop any pre-existing symlink so the
-                    # next switch prunes it. Leave non-symlink files alone.
-                    if [ -L "$target" ]; then
-                      run rm "$target"
-                    fi
-                    continue
-                    ;;
-                esac
-              fi
-              if [ -n "$denylist" ]; then
-                case " $denylist " in
-                  *" $name "*)
-                    # In denylist: drop any pre-existing symlink so the next
-                    # switch prunes it. Leave non-symlink files alone.
-                    if [ -L "$target" ]; then
-                      run rm "$target"
-                    fi
-                    continue
-                    ;;
-                esac
-              fi
-              # A denylist entry naming a path inside this directory can't be
-              # honoured by symlinking the directory itself. Recurse instead:
-              # $target becomes a real directory holding one symlink per kept
-              # child, so the rest of the upstream directory still applies.
-              local nested=""
-              for denied in $denylist; do
-                case "$denied" in
-                  "$name"/*) nested="$nested ''${denied#"$name"/}" ;;
-                esac
-              done
-              if [ -n "$nested" ] && [ -d "$entry" ]; then
-                link_children "$entry" "$target" "" "$nested"
-                continue
-              fi
-              # Dropping the nested denylist entry must put the directory back,
-              # or the removal is a one-way door: the plain symlink below never
-              # runs while a real directory sits at $target. Recognise a
-              # directory we materialised by its contents — every child is a
-              # symlink into this same source — and clear it. A directory
-              # holding anything else belongs to the user.
-              if [ -z "$nested" ] && [ -d "$target" ] && [ ! -L "$target" ]; then
-                local child link_target ours=1
-                for child in "$target"/*; do
-                  [ -e "$child" ] || [ -L "$child" ] || continue
-                  if [ ! -L "$child" ]; then
-                    ours=0
-                    break
-                  fi
-                  link_target=$(${pkgs.coreutils}/bin/readlink "$child")
-                  case "$link_target" in
-                    "$entry"/*) ;;
-                    *)
-                      ours=0
-                      break
-                      ;;
-                  esac
-                done
-                if [ "$ours" = 1 ]; then
-                  run rm -rf "$target"
+      link_children() {
+        local src="$1"
+        local dst="$2"
+        # Optional 3rd arg: space-separated allowlist of basenames to keep.
+        # When set, names outside the list are skipped and any existing
+        # symlink at that target is removed so home-manager prunes
+        # previously-linked entries.
+        local allowlist="''${3-}"
+        # Optional 4th arg: space-separated denylist of basenames to skip
+        # even when no allowlist is set — used to drop commands that
+        # duplicate Claude Code built-ins. An entry may name a path inside
+        # a subdirectory ("common/git-workflow.md"); see the recursion below.
+        local denylist="''${4-}"
+        [ -d "$src" ] || return 0
+        run mkdir -p "$dst"
+        if [ -L "$dst" ]; then
+          run rm "$dst"
+          run mkdir -p "$dst"
+        fi
+        # Sweep stale symlinks. (a) Links into the current $REPO whose
+        # target no longer exists (entries pruned/renamed upstream).
+        # (b) ANY link into the legacy ~/Documents/play/everything-claude-code
+        # clone — that path is no longer the managed source, so such links
+        # are always stale even when the old clone still exists on disk.
+        run ${pkgs.findutils}/bin/find "$dst" -maxdepth 1 -type l \
+          -lname "$REPO/*" \
+          -exec sh -c '[ ! -e "$1" ] && rm "$1"' _ {} \;
+        run ${pkgs.findutils}/bin/find "$dst" -maxdepth 1 -type l \
+          -lname "*/Documents/play/everything-claude-code/*" \
+          -delete
+        for entry in "$src"/*; do
+          [ -e "$entry" ] || continue
+          local name target
+          name=$(basename "$entry")
+          target="$dst/$name"
+          if [ -n "$allowlist" ]; then
+            case " $allowlist " in
+              *" $name "*) ;;
+              *)
+                # Not in allowlist: drop any pre-existing symlink so the
+                # next switch prunes it. Leave non-symlink files alone.
+                if [ -L "$target" ]; then
+                  run rm "$target"
                 fi
-              fi
-              # Don't clobber a non-symlink file at this path.
-              if [ -e "$target" ] && [ ! -L "$target" ]; then
                 continue
+                ;;
+            esac
+          fi
+          if [ -n "$denylist" ]; then
+            case " $denylist " in
+              *" $name "*)
+                # In denylist: drop any pre-existing symlink so the next
+                # switch prunes it. Leave non-symlink files alone.
+                if [ -L "$target" ]; then
+                  run rm "$target"
+                fi
+                continue
+                ;;
+            esac
+          fi
+          # A denylist entry naming a path inside this directory can't be
+          # honoured by symlinking the directory itself. Recurse instead:
+          # $target becomes a real directory holding one symlink per kept
+          # child, so the rest of the upstream directory still applies.
+          local nested=""
+          for denied in $denylist; do
+            case "$denied" in
+              "$name"/*) nested="$nested ''${denied#"$name"/}" ;;
+            esac
+          done
+          if [ -n "$nested" ] && [ -d "$entry" ]; then
+            link_children "$entry" "$target" "" "$nested"
+            continue
+          fi
+          # Dropping the nested denylist entry must put the directory back,
+          # or the removal is a one-way door: the plain symlink below never
+          # runs while a real directory sits at $target. Recognise a
+          # directory we materialised by its contents — every child is a
+          # symlink into this same source — and clear it. A directory
+          # holding anything else belongs to the user.
+          if [ -z "$nested" ] && [ -d "$target" ] && [ ! -L "$target" ]; then
+            local child link_target ours=1
+            for child in "$target"/*; do
+              [ -e "$child" ] || [ -L "$child" ] || continue
+              if [ ! -L "$child" ]; then
+                ours=0
+                break
               fi
-              run ln -sfn "$entry" "$target"
+              link_target=$(${pkgs.coreutils}/bin/readlink "$child")
+              case "$link_target" in
+                "$entry"/*) ;;
+                *)
+                  ours=0
+                  break
+                  ;;
+              esac
             done
-          }
+            if [ "$ours" = 1 ]; then
+              run rm -rf "$target"
+            fi
+          fi
+          # Don't clobber a non-symlink file at this path.
+          if [ -e "$target" ] && [ ! -L "$target" ]; then
+            continue
+          fi
+          run ln -sfn "$entry" "$target"
+        done
+      }
 
-          link_children "$REPO/agents"   "$CLAUDE/agents"
-          link_children "$REPO/commands" "$CLAUDE/commands" "" "${commandDenylistShell}"
-          link_children "$REPO/skills"   "$CLAUDE/skills"   "${skillAllowlistShell}"
-          link_children "$REPO/rules"    "$CLAUDE/rules"   "" "${ruleDenylistShell}"
+      link_children "$REPO/agents"   "$CLAUDE/agents"
+      link_children "$REPO/commands" "$CLAUDE/commands" "" "${commandDenylistShell}"
+      link_children "$REPO/skills"   "$CLAUDE/skills"   "${skillAllowlistShell}"
+      link_children "$REPO/rules"    "$CLAUDE/rules"   "" "${ruleDenylistShell}"
 
-      ${claudeInstructionsActivation}
     ''
     + settingsActivation
     + pluginBootstrapActivation

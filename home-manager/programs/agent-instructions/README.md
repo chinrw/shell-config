@@ -11,8 +11,8 @@ Edit the Markdown sources here to change the rules shared by all configured codi
 Use `~/.agents/AGENTS.local.md` for instructions that every agent should follow
 on this host. On activation, Home Manager first generates the shared file,
 then combines it with each tool's specific instructions and local additions.
-The tools load their own entry files; they do not need to discover
-`~/.agents/AGENTS.md` themselves.
+The four tools below load their generated entry files. DSH reads
+`~/.agents/AGENTS.md` directly, so it needs no generated copy.
 
 | Tool | Entry file | Local additions |
 | --- | --- | --- |

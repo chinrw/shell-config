@@ -6,208 +6,146 @@
   ...
 }:
 let
-  # Skills installed into both ~/.agents/skills and ~/.claude/skills.
-  # mattpocock-skills are omitted from ~/.claude/skills because Claude Code
-  # installs them through the mattpocock-skills@mattpocock plugin instead.
-  directSharedSkills = [
-    {
-      name = "humanizer";
-      source = inputs.humanizer;
-    }
-    {
-      name = "stop-that-shit";
-      source = "${inputs.stop-that-shit}/skills/stop-that-shit";
-    }
-    {
-      name = "aihot";
-      source = "${inputs.khazix-skills}/aihot";
-      # Existing generations materialized these two directories; replacing a
-      # directory with a symlink fails Home Manager's checkLinkTargets pass.
-      claudeRecursive = true;
-    }
-    {
-      name = "neat-freak";
-      source = "${inputs.khazix-skills}/neat-freak";
-      claudeRecursive = true;
-    }
-    {
-      name = "agent-browser";
-      source = ./agent-skills/agent-browser;
-    }
-  ];
-
-  mattSkillSources =
+  mattSkillsIn =
+    category:
     let
-      skillsIn =
-        category:
-        let
-          root = "${inputs.mattpocock-skills}/skills/${category}";
-          entries = builtins.readDir root;
-        in
-        map
-          (name: {
-            inherit name;
-            source = "${root}/${name}";
-          })
-          (
-            lib.filter (
-              name: builtins.getAttr name entries == "directory" && builtins.pathExists "${root}/${name}/SKILL.md"
-            ) (builtins.attrNames entries)
-          );
+      root = "${inputs.mattpocock-skills}/skills/${category}";
     in
-    skillsIn "engineering" ++ skillsIn "productivity";
+    lib.mapAttrs (name: _: "${root}/${name}") (
+      lib.filterAttrs (
+        name: type: type == "directory" && builtins.pathExists "${root}/${name}/SKILL.md"
+      ) (builtins.readDir root)
+    );
+  mattSkills = lib.attrsets.unionOfDisjoint (mattSkillsIn "engineering") (
+    mattSkillsIn "productivity"
+  );
 
-  # ~/.agents/skills is shared across harnesses and has no allowlist, so drop
-  # skills that should not be resident everywhere: pr imposes a fixed PR
-  # template that conflicts with per-repo rules, and setup-matt-pocock-skills
-  # is a one-off per-repo bootstrap.
-  agentSkillDenylist = [
-    "pr"
-    "setup-matt-pocock-skills"
-  ];
+  # The PR template conflicts with repo rules; setup is a one-off bootstrap.
+  # Keep them available in Claude without making them resident in every agent.
+  sharedSkills =
+    lib.attrsets.unionOfDisjoint
+      (removeAttrs mattSkills [
+        "pr"
+        "setup-matt-pocock-skills"
+      ])
+      {
+        agent-browser = "${./agent-skills/agent-browser}";
+        aihot = "${inputs.khazix-skills}/aihot";
+        humanizer = inputs.humanizer;
+        neat-freak = "${inputs.khazix-skills}/neat-freak";
+        stop-that-shit = "${inputs.stop-that-shit}/skills/stop-that-shit";
+      }
+    // {
+      research = "${./agent-skills/research}";
+    };
 
-  agentSkillSourceOverrides = {
-    research = ./agent-skills/research;
-  };
-
-  agentSkillSources =
-    let
-      upstreamSources =
-        map (skill: { inherit (skill) name source; }) directSharedSkills ++ mattSkillSources;
-      upstreamNames = map (skill: skill.name) upstreamSources;
-      sources =
-        builtins.listToAttrs (
-          map (skill: {
-            inherit (skill) name;
-            value = skill.source;
-          }) upstreamSources
-        )
-        // agentSkillSourceOverrides;
-      names =
-        upstreamNames ++ lib.subtractLists upstreamNames (builtins.attrNames agentSkillSourceOverrides);
-    in
-    assert lib.length upstreamNames == lib.length (lib.unique upstreamNames);
-    map (name: {
-      inherit name;
-      source = sources.${name};
-    }) (lib.filter (name: !(lib.elem name agentSkillDenylist)) names);
-
-  agentSkillLinkCommands = lib.concatMapStrings (skill: ''
-    register_agent_skill ${lib.escapeShellArg skill.name} ${lib.escapeShellArg skill.source}
-  '') agentSkillSources;
+  # Codex and Pi read ~/.agents/skills directly. Claude needs its own entry
+  # points, but not a separate plugin or a second copy of the catalog.
+  claudeOnlySkills =
+    lib.genAttrs [ "hv-analysis" "khazix-writer" "storage-analyzer" ] (
+      name: "${inputs.khazix-skills}/${name}"
+    )
+    // lib.genAttrs [ "mtg-card-evaluation" "mtg-deck-analysis" ] (
+      name: "${inputs.mtg-agent-skill}/${name}"
+    );
+  claudeSkills =
+    removeAttrs sharedSkills [ "code-review" ]
+    // claudeOnlySkills
+    // {
+      inherit (mattSkills) setup-matt-pocock-skills;
+    };
 in
 {
   imports = [ inputs.agent-skills.homeManagerModules.default ];
 
   programs.agent-skills.enable = true;
 
-  home.file = builtins.listToAttrs (
-    map (skill: {
-      name = ".claude/skills/${skill.name}";
-      value = {
-        inherit (skill) source;
+  home.file =
+    lib.mapAttrs' (
+      name: source:
+      lib.nameValuePair ".claude/skills/${name}" {
+        inherit source;
+        # Keep the layout of directories materialized by earlier generations.
+        recursive =
+          claudeOnlySkills ? ${name}
+          || builtins.elem name [
+            "aihot"
+            "neat-freak"
+          ];
       }
-      // lib.optionalAttrs (skill.claudeRecursive or false) {
-        recursive = true;
-      };
-    }) directSharedSkills
-  );
+    ) claudeSkills
+    // {
+      # Bare /code-review belongs to Claude and /pr to ECC. Command files keep
+      # the old qualified names without loading the entire plugin a second time.
+      ".claude/commands/mattpocock-skills/code-review.md".source = "${sharedSkills.code-review}/SKILL.md";
+      ".claude/commands/mattpocock-skills/pr.md".source = "${mattSkills.pr}/SKILL.md";
+    };
 
   home.activation.sharedAgentSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     (
-      AGENTS="${config.home.homeDirectory}/.agents"
-      AGENTS_SKILLS="$AGENTS/skills"
-      AGENTS_MANIFEST="$AGENTS/.shell-config-managed-skills"
+      export PATH=${pkgs.coreutils}/bin:$PATH
+      agents=${lib.escapeShellArg "${config.home.homeDirectory}/.agents"}
+      skills="$agents/skills"
+      manifest="$agents/.shell-config-managed-skills"
+      run mkdir -p "$skills"
 
-      run ${pkgs.coreutils}/bin/mkdir -p "$AGENTS_SKILLS"
-
-      declare -A agent_skill_sources=()
-      declare -A managed_agent_skills=()
-      register_agent_skill() {
-        local name="$1"
-        local src="$2"
-        if [ -n "''${agent_skill_sources[$name]+set}" ]; then
-          echo "agent-skills activation: duplicate agent skill basename: $name" >&2
-          exit 1
-        fi
-        agent_skill_sources["$name"]="$src"
-      }
-
-      ${agentSkillLinkCommands}
-
-      # The manifest identifies links made by this activation so stale links
-      # are pruned after revision changes without touching manual entries.
-      if [ -f "$AGENTS_MANIFEST" ]; then
-        while IFS="$(printf '\t')" read -r old_name old_src; do
-          [ -n "$old_name" ] || continue
-          if [ -z "$old_src" ]; then
-            echo "agent-skills activation: malformed agent skill manifest entry: $old_name" >&2
+      declare -A desired=(
+        ${lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            name: source: "[${lib.escapeShellArg name}]=${lib.escapeShellArg source}"
+          ) sharedSkills
+        )}
+      )
+      declare -A previous=() managed=()
+      if [[ -f "$manifest" ]]; then
+        while IFS=$'\t' read -r name source; do
+          [[ -n "$name" ]] || continue
+          if [[ -z "$source" ]]; then
+            echo "agent-skills: malformed entry for $name in $manifest" >&2
             exit 1
           fi
-          old_target="$AGENTS_SKILLS/$old_name"
-          if [ -L "$old_target" ]; then
-            current_src="$(${pkgs.coreutils}/bin/readlink "$old_target")"
-            if [ -n "''${agent_skill_sources[$old_name]+set}" ]; then
-              expected_src="''${agent_skill_sources[$old_name]}"
-              if [ "$current_src" != "$old_src" ] && [ "$current_src" != "$expected_src" ]; then
-                echo "agent-skills activation: managed agent skill target $old_target points elsewhere" >&2
-                exit 1
-              fi
-              if [ "$current_src" = "$old_src" ] && [ "$current_src" != "$expected_src" ]; then
-                run ${pkgs.coreutils}/bin/rm "$old_target"
-              fi
-            elif [ "$current_src" != "$old_src" ]; then
-              echo "agent-skills activation: managed agent skill target $old_target points elsewhere" >&2
+          previous["$name"]="$source"
+          if [[ -L "$skills/$name" && -z "''${desired[$name]+set}" ]]; then
+            if [[ "$(readlink "$skills/$name")" != "$source" ]]; then
+              echo "agent-skills: $skills/$name points elsewhere" >&2
               exit 1
-            else
-              run ${pkgs.coreutils}/bin/rm "$old_target"
             fi
+            run rm "$skills/$name"
           fi
-        done < "$AGENTS_MANIFEST"
+        done < "$manifest"
       fi
 
-      link_agent_skill() {
-        local name="$1"
-        local src="$2"
-        local target="$AGENTS_SKILLS/$name"
-        [ -d "$src" ] || {
-          echo "agent-skills activation: agent skill source is not a directory: $src" >&2
+      for name in "''${!desired[@]}"; do
+        source="''${desired[$name]}"
+        target="$skills/$name"
+        if [[ ! -f "$source/SKILL.md" ]]; then
+          echo "agent-skills: no SKILL.md in $source" >&2
           exit 1
-        }
-        [ -f "$src/SKILL.md" ] || {
-          echo "agent-skills activation: agent skill source has no SKILL.md: $src" >&2
-          exit 1
-        }
-        if [ -L "$target" ]; then
-          current_src="$(${pkgs.coreutils}/bin/readlink "$target")"
-          if [ "$current_src" != "$src" ]; then
-            echo "agent-skills activation: agent skill target $target points elsewhere" >&2
-            exit 1
-          fi
-        elif [ -e "$target" ]; then
-          return 0
-        else
-          run ${pkgs.coreutils}/bin/ln -s "$src" "$target"
         fi
-        managed_agent_skills["$name"]="$src"
-      }
-
-      for name in "''${!agent_skill_sources[@]}"; do
-        link_agent_skill "$name" "''${agent_skill_sources[$name]}"
+        if [[ -L "$target" ]]; then
+          current="$(readlink "$target")"
+          if [[ "$current" != "$source" ]]; then
+            if [[ "$current" != "''${previous[$name]-}" ]]; then
+              echo "agent-skills: $target points elsewhere" >&2
+              exit 1
+            fi
+            run ln -sfnT "$source" "$target"
+          fi
+        elif [[ -e "$target" ]]; then
+          continue
+        else
+          run ln -s "$source" "$target"
+        fi
+        managed["$name"]="$source"
       done
 
-      # Guard the rewrite on a live run: mktemp and redirection touch the
-      # filesystem directly and would fail or leave temp files under --dry-run.
-      if [[ -v DRY_RUN ]]; then
-        echo "would write $AGENTS_MANIFEST (''${#managed_agent_skills[@]} entries)"
-      else
-        AGENTS_MANIFEST_TMP="$(${pkgs.coreutils}/bin/mktemp "$AGENTS/.shell-config-managed-skills.XXXXXX")"
-        {
-          for name in "''${!managed_agent_skills[@]}"; do
-            printf '%s\t%s\n' "$name" "''${managed_agent_skills[$name]}"
-          done
-        } | ${pkgs.coreutils}/bin/sort > "$AGENTS_MANIFEST_TMP"
-        ${pkgs.coreutils}/bin/mv "$AGENTS_MANIFEST_TMP" "$AGENTS_MANIFEST"
+      if [[ ! -v DRY_RUN ]]; then
+        tmp="$(mktemp "$manifest.XXXXXX")"
+        trap 'rm -f "$tmp"' EXIT
+        for name in "''${!managed[@]}"; do
+          printf '%s\t%s\n' "$name" "''${managed[$name]}"
+        done | sort > "$tmp"
+        mv "$tmp" "$manifest"
       fi
     )
   '';

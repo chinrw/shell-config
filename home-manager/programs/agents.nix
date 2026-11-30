@@ -2,7 +2,7 @@
 {
   imports = [
     ./agent-skills.nix
-    ./agent-instructions/module.nix
+    ./agent-instructions
     ./antigravity.nix
     ./claude-code
     ./codex
