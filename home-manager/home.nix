@@ -275,6 +275,7 @@ in
         pyrefly
         mypy # Optional static typing for Python
         gh-dash
+        lark-cli
       ]
       ++ lib.optionals (!smallNode && isLinux) [
         conda
