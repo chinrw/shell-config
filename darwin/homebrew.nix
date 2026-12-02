@@ -71,7 +71,6 @@ in
       "thunderbird"
       "utm"
       "visual-studio-code"
-      "vnc-viewer"
       "wezterm@nightly"
       "wireshark-app"
       "zed@preview"

@@ -69,6 +69,7 @@ in
     smartmontools
     socat
     tailscale
+    tigervnc
     usbutils
     wget
     wireguard-tools
