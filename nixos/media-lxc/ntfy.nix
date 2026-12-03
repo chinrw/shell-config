@@ -52,8 +52,8 @@ in
     };
   };
   systemd.services.stunnel = {
-    wants = [ "xray.service" ];
-    after = [ "xray.service" ];
+    wants = [ "mihomo.service" ];
+    after = [ "mihomo.service" ];
   };
 
   services.caddy.virtualHosts.${origin} = {

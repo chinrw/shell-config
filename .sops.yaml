@@ -90,6 +90,13 @@ creation_rules:
       - age:
           - *admin
           - *macos
+  - path_regex: secrets/(clash\.yaml|xray_upstream\.conf)$
+    key_groups:
+      - age:
+          - *admin
+          - *macos
+          - *media-lxc
+          - *vm-nix
   - path_regex: secrets/public/[^/]+$
     key_groups:
       - age:

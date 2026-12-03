@@ -1,9 +1,15 @@
 { config, pkgs, ... }:
 {
-  imports = [ ../services/adguardhome.nix ];
+  imports = [
+    ../services/adguardhome.nix
+    (import ../services/mihomo.nix {
+      lanAddress = "192.168.0.241";
+      lanSocksUdp = true;
+    })
+  ];
 
   sops.secrets.xray = {
-    sopsFile = ../../secrets/xray.conf;
+    sopsFile = ../../secrets/xray_upstream.conf;
     format = "binary";
     mode = "0400";
     restartUnits = [ "xray.service" ];
@@ -45,22 +51,10 @@
   services.dnscrypt-proxy.settings = {
     ignore_system_dns = true;
   };
-  systemd.services.dnscrypt-proxy = {
-    wants = [ "xray.service" ];
-    after = [ "xray.service" ];
-  };
 
   services.xray = {
     enable = true;
     package = pkgs.xray;
     settingsFile = config.sops.secrets.xray.path;
-  };
-  systemd.services.docker = {
-    wants = [ "xray.service" ];
-    after = [ "xray.service" ];
-  };
-  systemd.services.nix-daemon = {
-    wants = [ "xray.service" ];
-    after = [ "xray.service" ];
   };
 }

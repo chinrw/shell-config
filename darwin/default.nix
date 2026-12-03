@@ -13,6 +13,7 @@
     ./system-packages.nix
     ./nix-daemon-proxy.nix
     ./xray.nix
+    ./mihomo.nix
 
     inputs.sops-nix.darwinModules.sops
   ];

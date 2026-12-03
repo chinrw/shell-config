@@ -30,6 +30,10 @@
     ../services/flaresolverr.nix
     ./browser-agents.nix
     ../services/tailscale-exit-proxy.nix
+    (import ../services/mihomo.nix {
+      lanAddress = "192.168.0.240";
+      lanSocksUdp = false;
+    })
     # ./proxy.nix
   ];
 
@@ -205,9 +209,10 @@
   };
   sops.secrets."xray" = {
     owner = "root";
-    sopsFile = ../../secrets/xray.conf;
+    sopsFile = ../../secrets/xray_upstream.conf;
     path = "/etc/xray/xray_client.conf";
     format = "binary";
+    restartUnits = [ "xray.service" ];
   };
 
   services.xray = {

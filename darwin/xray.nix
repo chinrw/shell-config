@@ -6,8 +6,8 @@
   ...
 }:
 let
-  xrayConfig = config.sops.secrets.xray.path;
-  xray = pkgs.xray.override { assets = [ pkgs.v2ray-rules-dat ]; };
+  xrayConfig = config.sops.secrets."xray.json".path;
+  xray = pkgs.xray;
 
   physicalNetworkServices = [
     "Thunderbolt Ethernet Slot 0"
@@ -57,8 +57,11 @@ let
     }
 
     dns_ready() {
-      /usr/bin/nc -z -w 1 127.0.0.1 53 >/dev/null 2>&1 \
-        && [ -n "$(/usr/bin/dig +time=2 +tries=1 +short @127.0.0.1 www.baidu.com A 2>/dev/null)" ]
+      local tcp_out udp_out
+      tcp_out=$(/usr/bin/dig +tcp +time=2 +tries=1 +short @127.0.0.1 www.baidu.com A 2>/dev/null) || return 1
+      udp_out=$(/usr/bin/dig +notcp +ignore +time=2 +tries=1 +short @127.0.0.1 www.baidu.com A 2>/dev/null) || return 1
+      printf '%s\n' "$tcp_out" | ${pkgs.gnugrep}/bin/grep -Eq '^[0-9]+(\.[0-9]+){3}$' \
+        && printf '%s\n' "$udp_out" | ${pkgs.gnugrep}/bin/grep -Eq '^[0-9]+(\.[0-9]+){3}$'
     }
 
     if ! dns_ready; then
@@ -86,11 +89,11 @@ in
 {
   sops = {
     age.keyFile = "/Users/${username}/.config/sops/age/keys.txt";
-    secrets.xray = {
+    # Xray validates the filename extension even with -format json; matching
+    # the attr name keeps sops-nix template placeholder lookup in sync.
+    secrets."xray.json" = {
       format = "binary";
-      sopsFile = ../secrets/mac_xray.conf;
-      # Xray validates the filename extension even with -format json.
-      name = "xray.json";
+      sopsFile = ../secrets/xray_upstream.conf;
       owner = username;
       mode = "0400";
     };
