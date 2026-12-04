@@ -120,7 +120,7 @@
               c: "(${if builtins.match ".*:.*" c != null then "IP-CIDR6" else "IP-CIDR"},${c},no-resolve)";
             targets = builtins.concatStringsSep "," ([ "(DOMAIN,localhost)" ] ++ map cidrTerm cidrs);
           in
-          "  - AND,(${inbounds},(OR,(${targets}))),REJECT\n";
+          "  - AND,(${inbounds},(OR,(${targets}))),REJECT";
     in
     ''
       mode: rule
@@ -196,9 +196,20 @@
           use:
             - sub
           empty-fallback: REJECT
+        - name: CLASH-JP
+          type: url-test
+          use:
+            - sub
+          filter: '^日本'
+          url: https://www.gstatic.com/generate_204
+          interval: 300
+          tolerance: 100
+          empty-fallback: REJECT
 
       rules:
-      ${selfRule}  - GEOSITE,google@cn,EGRESS
+      ${selfRule}
+        - GEOSITE,dlsite,CLASH-JP
+        - GEOSITE,google@cn,EGRESS
         - IP-CIDR,223.5.5.5/32,DIRECT,no-resolve
         - IP-CIDR,114.114.114.114/32,DIRECT,no-resolve
         - IP-CIDR,104.237.155.94/32,DIRECT,no-resolve
