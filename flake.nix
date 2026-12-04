@@ -32,7 +32,7 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixpkgs-master.url = "github:nixos/nixpkgs";
     # NOTE: checking the repo for the latest stable release
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     # The modules are plain paths and never read this nixpkgs. Only the
     # upstream checks do, so following ours just skips a channel tarball.
     hardware = {
