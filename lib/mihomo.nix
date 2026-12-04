@@ -124,6 +124,7 @@
     in
     ''
       mode: rule
+      unified-delay: true
       log-level: warning
       external-controller: 127.0.0.1:9090
       secret: "${secretPlaceholder}"
