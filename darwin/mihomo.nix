@@ -13,6 +13,7 @@ let
 
   proxySwitch = mihomoLib.mkProxySwitch {
     inherit pkgs providerPath;
+    baseConfig = mihomoConfig;
     secretPath = config.sops.secrets."clash/controller_secret".path;
   };
 
@@ -31,7 +32,8 @@ let
     ln -sfn ${pkgs.xray-rules-dat}/share/v2ray/geosite.dat "$state_dir/geosite.dat"
 
     until [ -r "$cfg" ]; do sleep 1; done
-    exec ${pkgs.mihomo}/bin/mihomo -d "$state_dir" -f "$cfg"
+    ${lib.getExe proxySwitch} render-config "$cfg" "$state_dir/config.yaml"
+    exec ${pkgs.mihomo}/bin/mihomo -d "$state_dir" -f "$state_dir/config.yaml"
   '';
 in
 {

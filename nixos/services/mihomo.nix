@@ -16,6 +16,7 @@ let
 
   proxySwitch = mihomoLib.mkProxySwitch {
     inherit pkgs providerPath;
+    baseConfig = config.sops.templates."mihomo.yaml".path;
     secretPath = config.sops.secrets."clash/controller_secret".path;
     providerMode = "0640";
   };
@@ -37,7 +38,8 @@ in
 
     templates."mihomo.yaml" = {
       owner = "root";
-      mode = "0400";
+      group = "mihomo";
+      mode = "0440";
       restartUnits = [ "mihomo.service" ];
       content = mihomoLib.mkConfig {
         secretPlaceholder = config.sops.placeholder."clash/controller_secret";
@@ -90,8 +92,11 @@ in
       Group = "mihomo";
       StateDirectory = "mihomo";
       StateDirectoryMode = "0700";
-      ExecStartPre = "${prepareGeodata}";
-      ExecStart = lib.mkForce "${lib.getExe pkgs.mihomo} -d /var/lib/mihomo -f \${CREDENTIALS_DIRECTORY}/config.yaml";
+      ExecStartPre = [
+        "${prepareGeodata}"
+        "${lib.getExe proxySwitch} render-config \${CREDENTIALS_DIRECTORY}/config.yaml /var/lib/mihomo/config.yaml"
+      ];
+      ExecStart = lib.mkForce "${lib.getExe pkgs.mihomo} -d /var/lib/mihomo -f /var/lib/mihomo/config.yaml";
       # Transparent UDP replies bind privileged remote source ports (53/443), requiring both caps.
       AmbientCapabilities = lib.mkForce [
         "CAP_NET_ADMIN"

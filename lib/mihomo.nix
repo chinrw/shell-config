@@ -218,6 +218,7 @@
   mkProxySwitch =
     {
       pkgs,
+      baseConfig,
       secretPath,
       providerPath,
       providerMode ? "0600",
@@ -226,12 +227,14 @@
       script =
         builtins.replaceStrings
           [
+            "@baseConfig@"
             "@secretPath@"
             "@providerPath@"
             "@providerMode@"
             "@fzfBin@"
           ]
           [
+            baseConfig
             secretPath
             providerPath
             providerMode

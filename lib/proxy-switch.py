@@ -1,5 +1,6 @@
 import argparse
 import datetime
+import fcntl
 import getpass
 import json
 import os
@@ -13,6 +14,7 @@ import urllib.request
 import yaml
 
 API_BASE = os.environ.get("MIHOMO_API", "http://127.0.0.1:9090").rstrip("/")
+BASE_CONFIG = "@baseConfig@"
 SECRET_PATH = "@secretPath@"
 PROVIDER_PATH = "@providerPath@"
 PROVIDER_MODE = int("@providerMode@", 8)
@@ -161,6 +163,29 @@ def atomic_write(path, content, mode):
         raise
 
 
+def node_dns_policy(subscription):
+    servers = {node.get("server") for node in subscription["proxies"]}
+    dns = subscription.get("dns") or {}
+    policy = dns.get("nameserver-policy") or {}
+    return {name: resolver for name, resolver in policy.items() if name in servers}
+
+
+def render_config(base_path, policy):
+    with open(base_path, encoding="utf-8") as base:
+        config = yaml.safe_load(base)
+    if policy:
+        config["dns"]["proxy-server-nameserver-policy"] = policy
+    return yaml.safe_dump(config, sort_keys=False, allow_unicode=True)
+
+
+def cmd_render(args):
+    with open(PROVIDER_PATH, "rb") as provider:
+        policy = node_dns_policy(yaml.safe_load(provider))
+    config = render_config(args.base, policy)
+    atomic_write(args.output, config.encode(), 0o600)
+    return 0
+
+
 def cmd_update(_args):
     url = (
         getpass.getpass("Subscription URL (hidden): ").strip()
@@ -181,9 +206,27 @@ def cmd_update(_args):
         print("Error: response does not contain a non-empty proxies list.", file=sys.stderr)
         return 1
 
-    content = yaml.safe_dump({"proxies": proxies}, sort_keys=False, allow_unicode=True).encode("utf-8")
-    atomic_write(PROVIDER_PATH, content, PROVIDER_MODE)
-    api_request("PUT", "/providers/proxies/sub", timeout=20)
+    policy = node_dns_policy(parsed)
+    # Serialize replacement and reload so a failed update restores its own predecessor.
+    lock = os.open(os.path.dirname(PROVIDER_PATH), os.O_RDONLY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with open(PROVIDER_PATH, "rb") as provider:
+            previous = provider.read()
+        policy_changed = policy != node_dns_policy(yaml.safe_load(previous))
+        if policy_changed:
+            config = render_config(BASE_CONFIG, policy)
+        atomic_write(PROVIDER_PATH, raw, PROVIDER_MODE)
+        try:
+            if policy_changed:
+                api_request("PUT", "/configs", {"payload": config}, timeout=30)
+            else:
+                api_request("PUT", "/providers/proxies/sub", timeout=20)
+        except Exception:
+            atomic_write(PROVIDER_PATH, previous, PROVIDER_MODE)
+            raise
+    finally:
+        os.close(lock)
     print(f"Updated {PROVIDER_PATH} ({len(proxies)} nodes) and reloaded mihomo.")
     return 0
 
@@ -208,6 +251,10 @@ def main():
     sub.add_parser("update", help="Fetch ephemeral subscription URL into sub.yaml")
     sub.add_parser("reset", help="Reset EGRESS to XRAY")
 
+    render = sub.add_parser("render-config", help="Prepare the mihomo startup configuration")
+    render.add_argument("base")
+    render.add_argument("output")
+
     args = parser.parse_args()
     handlers = {
         None: cmd_status,
@@ -217,6 +264,7 @@ def main():
         "pick": cmd_pick,
         "update": cmd_update,
         "reset": cmd_reset,
+        "render-config": cmd_render,
     }
     try:
         return handlers[args.command](args)
