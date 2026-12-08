@@ -5,21 +5,6 @@
   ...
 }:
 let
-  # One stocks CI run starts its jobs in parallel, one per runner. All stocks
-  # runners share one cache tree, because cargo and uv lock their caches for
-  # concurrent use and the e2e job reads tarballs other jobs leave in share/.
-  # They also share one registration token file, since a token is per repo.
-  stocksRunnerCount = 6;
-  stocksRunner = i: {
-    enable = true;
-    name = "stocks-nixos-ci-${toString i}";
-    url = "https://github.com/chinrw/stocks";
-    cacheDir = "/cache/stocks-ci";
-    tokenName = "stocks";
-    stocksCache = true;
-    # stocks workflows select runners with [self-hosted, Linux, X64, nix].
-    labels = [ "nix" ];
-  };
   runners = {
     rex = {
       enable = true;
@@ -41,26 +26,37 @@ let
       # pressure the kernel should pick this runner before the others.
       oomScoreAdjust = 500;
     };
-  }
-  // lib.listToAttrs (
-    map (i: lib.nameValuePair "stocks-${toString i}" (stocksRunner i)) (lib.range 1 stocksRunnerCount)
-  );
+    stocks = {
+      enable = true;
+      count = 6;
+      name = "stocks-nixos-ci";
+      url = "https://github.com/chinrw/stocks";
+      # Cargo and uv lock their caches, and the e2e job consumes other jobs' tarballs.
+      cacheDir = "/cache/stocks-ci";
+      labels = [ "nix" ];
+    };
+  };
   enabledRunners = lib.filterAttrs (_: runner: runner.enable) runners;
-  usesStocksCache = runner: runner.stocksCache or false;
+  stocksInstances =
+    if runners.stocks.count == 1 then
+      [ "stocks" ]
+    else
+      map (i: "stocks-${toString i}") (lib.range 1 runners.stocks.count);
+  runnerWorkDirs =
+    lib.mapAttrs (name: _: "/work/${name}-runner") (removeAttrs enabledRunners [ "stocks" ])
+    // lib.optionalAttrs (enabledRunners ? stocks) (
+      lib.genAttrs stocksInstances (name: "/work/github-runner-${name}")
+    );
 in
 {
   imports = [ ../services/github-runner-private-token.nix ];
 
   systemd.tmpfiles.rules =
-    lib.concatLists (
-      lib.mapAttrsToList (
-        name: runner:
-        [ "d /work/${name}-runner 0700 ci ci -" ]
-        # default.nix already creates the shared stocks cache root.
-        ++ lib.optional (!usesStocksCache runner) "d ${runner.cacheDir} 0700 ci ci -"
-      ) enabledRunners
+    map (workDir: "d ${workDir} 0700 ci ci -") (lib.attrValues runnerWorkDirs)
+    ++ lib.mapAttrsToList (_: runner: "d ${runner.cacheDir} 0700 ci ci -") (
+      removeAttrs enabledRunners [ "stocks" ]
     )
-    ++ lib.optionals (lib.any usesStocksCache (lib.attrValues enabledRunners)) [
+    ++ lib.optionals (enabledRunners ? stocks) [
       "d /cache/stocks-ci/cargo 0700 ci ci -"
       "d /cache/stocks-ci/uv 0700 ci ci -"
       "d /cache/stocks-ci/xdg 0700 ci ci -"
@@ -70,13 +66,15 @@ in
 
   services.github-runners = lib.mapAttrs (name: runner: {
     inherit (runner) enable name url;
+    count = runner.count or 1;
     user = "ci";
     group = "ci";
-    tokenFile = "/var/lib/ci-secrets/${runner.tokenName or name}-registration-token";
+    tokenFile = "/var/lib/ci-secrets/${name}-registration-token";
     tokenType = "registration";
     replace = true;
     nodeRuntimes = [ "node24" ];
-    workDir = "/work/${name}-runner";
+    # Each replica needs its own directory under /work, not a shared checkout.
+    workDir = if name == "stocks" then "/work/%N" else "/work/${name}-runner";
     extraLabels = runner.labels ++ [
       "nixos"
       "docker"
@@ -96,7 +94,7 @@ in
       XDG_CACHE_HOME = runner.cacheDir;
       CARGO_BUILD_JOBS = "4";
     }
-    // lib.optionalAttrs (usesStocksCache runner) {
+    // lib.optionalAttrs (name == "stocks") {
       CARGO_HOME = "/var/cache/stocks-ci/cargo";
       UV_CACHE_DIR = "/var/cache/stocks-ci/uv";
       XDG_CACHE_HOME = "/var/cache/stocks-ci/xdg";
@@ -108,7 +106,7 @@ in
       BindPaths = [ "/dev/kvm" ];
       DeviceAllow = [ "/dev/kvm rw" ];
       ReadWritePaths = [ runner.cacheDir ];
-      InaccessiblePaths = lib.optionals (!usesStocksCache runner) [ "-/cache/stocks-ci" ];
+      InaccessiblePaths = lib.optional (name != "stocks") "-/cache/stocks-ci";
       OOMScoreAdjust = runner.oomScoreAdjust or 0;
       PrivateUsers = false;
       RestrictNamespaces = "user mnt pid ipc net";
@@ -139,7 +137,7 @@ in
           "/work"
         ];
       }
-    ) enabledRunners)
+    ) runnerWorkDirs)
     // {
 
       # An updater run can rebuild hundreds of packages, so it only starts on an

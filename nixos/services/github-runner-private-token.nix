@@ -25,19 +25,12 @@ let
       "${patched} ${lib.concatStringsSep " " (builtins.tail parts)}"
     else
       command;
-  enabledRunners = lib.filterAttrs (_: runner: runner.enable) config.services.github-runners;
 in
 {
-  systemd.services = lib.mapAttrs' (
-    name: _:
-    let
-      original =
-        (builtins.head upstream.config.systemd.services."github-runner-${name}".serviceConfig.contents)
-        .ExecStartPre;
-    in
-    lib.nameValuePair "github-runner-${name}" {
-      # The upstream configure script passes credentials in argv, visible in process listings.
-      serviceConfig.ExecStartPre = lib.mkForce (map protectToken original);
-    }
-  ) enabledRunners;
+  systemd.services = lib.mapAttrs (_: service: {
+    # The upstream configure script passes credentials in argv, visible in process listings.
+    serviceConfig.ExecStartPre = lib.mkForce (
+      map protectToken (builtins.head service.serviceConfig.contents).ExecStartPre
+    );
+  }) upstream.config.systemd.services;
 }
