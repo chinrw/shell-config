@@ -47,8 +47,8 @@ home-manager switch --flake .#chin39@archlinux
 
 ### Remote deployment with deploy-rs
 
-deploy-rs deploys the NixOS configuration on `aliyun`, `nixos-ci`, `nixos-lxc` and
-`media-lxc`, and standalone Home Manager on `nixos-ci`, `nixos-lxc`,
+deploy-rs deploys the NixOS configuration on `aliyun`, `nixos-ci`, `nixos-lxc`,
+`media-lxc` and `vm-nix`, and standalone Home Manager on `nixos-ci`, `nixos-lxc`,
 `vm-nix`, `media-lxc`, `proxmox` and `aliyun`. Run it from an x86_64 Linux
 checkout, such as vm-nix. Most targets need SSH key access as `chin39`,
 trusted host keys, and passwordless sudo. `aliyun` connects as `root` so its
@@ -79,6 +79,7 @@ and its launcher.
 | `nixos-lxc.home` | `homeConfigurations."chin39@nixos-lxc"` |
 | `media-lxc.system` | `nixosConfigurations.media-lxc` |
 | `media-lxc.home` | `homeConfigurations."chin39@media-lxc"` |
+| `vm-nix.system` | `nixosConfigurations.vm-nix` |
 | `vm-nix.home` | `homeConfigurations."chin39@vm-nix"` |
 | `proxmox.home` | `homeConfigurations."chin39@proxmox"` |
 

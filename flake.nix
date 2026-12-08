@@ -373,6 +373,10 @@
           };
           vm-nix = {
             hostname = "192.168.0.240";
+            profiles.system = {
+              user = "root";
+              path = cacheable (deployLib.activate.nixos self.nixosConfigurations.vm-nix);
+            };
             profiles.home = {
               user = "chin39";
               # HM updates its own profile during activation, so keep the wrapper separate.
