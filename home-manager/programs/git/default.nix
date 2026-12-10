@@ -93,7 +93,9 @@
       };
 
       gpg.format = "ssh";
-      gpg.ssh.allowedSignersFile = config.sops.secrets."git_allowed_signers".path;
+      gpg.ssh.allowedSignersFile = lib.mkIf (
+        config.sops.secrets ? git_allowed_signers
+      ) config.sops.secrets.git_allowed_signers.path;
       pull.rebase = true;
       push.autoSetupRemote = true;
 

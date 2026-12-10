@@ -460,7 +460,9 @@ in
     };
   };
 
-  systemd.user.services.mbsync.Unit.After = [ "sops-nix.service" ];
+  systemd.user.services.mbsync = lib.mkIf (config.sops.secrets != { }) {
+    Unit.After = [ "sops-nix.service" ];
+  };
   # Nicely reload system units when changing configs
   # systemd.user.startServices = "sd-switch";
 }
