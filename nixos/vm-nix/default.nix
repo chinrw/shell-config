@@ -14,7 +14,6 @@
     ./hardware.nix
     # ./wireguard.nix # arch-synology peer is offline; restore once it returns
     ../services/samba/wsl-server.nix
-    ../services/nix-serve.nix
     # ../services/factorio.nix
     ./kernel.nix
     ./kdump.nix
@@ -170,6 +169,8 @@
     LC_TIME = "C.UTF-8";
   };
 
+  nix.settings.secret-key-files = [ config.sops.secrets."nix-serve-secret-key".path ];
+
   sops = {
     age.keyFile = "/home/${username}/.config/sops/age/keys.txt"; # must have no password!
     # It's also possible to use a ssh key, but only when it has no password:
@@ -181,6 +182,7 @@
       "wg-vm-nix/privatekey" = { };
       "ssh_pub_key" = { };
       "access-tokens" = { };
+      "nix-serve-secret-key" = { };
       "telegram-reader/api_id" = {
         owner = "telegram-reader";
         mode = "0400";

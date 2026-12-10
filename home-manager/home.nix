@@ -98,7 +98,8 @@ in
   # declared here too — otherwise the generated cache-only file silently drops
   # `experimental-features` and the next `home-manager switch --flake` can no
   # longer run `nix`. The cache itself stays in appending `extra-*` form on top.
-  nix = lib.mkIf (localCacheSubstituters != [ ]) {
+  # Keep CI's client settings even though it does not consume a LAN cache.
+  nix = lib.mkIf (localCacheSubstituters != [ ] || hostname == "nixos-ci") {
     package = pkgs.nix;
 
     gc = lib.mkIf (hasFeature "nix-gc") {
@@ -116,9 +117,7 @@ in
       keep-outputs = true;
       keep-derivations = true;
 
-      # Network resilience: the LAN cache (192.168.0.240) is unreachable
-      # whenever this host roams off the home network, so fail over fast
-      # instead of hanging per-path, and never let a flaky cache hard-fail.
+      # Fail over quickly when a roaming client cannot reach the LAN cache.
       connect-timeout = 5; # seconds to give up on an unreachable substituter
       # A mirror that accepts TLS and then sends nothing would otherwise hold
       # each download for Nix's 300s default, times 5 attempts.

@@ -408,8 +408,6 @@
         "nixos-ci" = helpers.mkNixos {
           hostname = "nixos-ci";
           stateVersion = "26.11";
-          # CI builds commits that agents already checked on vm-nix.
-          localCaches = [ "vm-nix" ];
           extraModules = [ ./nixos/nixos-ci ];
         };
         "nixos-lxc" = helpers.mkNixos {
@@ -526,8 +524,6 @@
           stateVersion = "26.11";
           hostname = "nixos-ci";
           isServer = true;
-          # nixos-ci serves the "home" cache itself.
-          localCaches = [ "vm-nix" ];
           features = [ "atuin-sync" ];
         };
         "chin39@nixos-lxc" = helpers.mkHome {
