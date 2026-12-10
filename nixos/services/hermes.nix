@@ -324,6 +324,27 @@ let
     soulFile = pkgs.writeText "hermes-soul-${name}.md" specialistSouls.${name};
   }) specialistProfiles;
 
+  hermesPackage = import ./hermes-package.nix {
+    inherit lib;
+    package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+  qqbotSource = pkgs.fetchFromGitHub {
+    owner = "NousResearch";
+    repo = "hermes-official-plugins";
+    rev = "9a69933f4fccbdbbf41dd4067f68acc25f0f8583";
+    hash = "sha256-J4kMYy1mTOUAjnpk1s3AMYRJGtpCYtlH79i8TwEnLfc=";
+  };
+  qqbotPlugin = pkgs.runCommand "hermes-qqbot-plugin" { } (
+    ''
+      cp -r ${qqbotSource}/qqbot "$out"
+    ''
+    + lib.optionalString (hermesPackage.version == "0.0.0") ''
+      # Unreleased Nix builds report 0.0.0 even after the platform API shipped.
+      chmod u+w "$out/plugin.yaml"
+      substituteInPlace "$out/plugin.yaml" --replace-fail 'requires_hermes: ">=0.23.4"' ""
+    ''
+  );
+
   hermesConfigMerge = pkgs.callPackage (inputs.hermes-agent + "/nix/configMergeScript.nix") { };
 
   # Keep identical host/container paths for qB and skill interoperability.
@@ -404,10 +425,7 @@ in
   # ── Service ─────────────────────────────────────────────────────
   services.hermes-agent = {
     enable = true;
-    package = import ./hermes-package.nix {
-      inherit lib;
-      package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    };
+    package = hermesPackage;
     addToSystemPackages = true;
 
     # The upstream CLI router runs Hermes as the service user inside this container.
@@ -532,10 +550,9 @@ in
       };
 
       context.engine = "compressor";
-      # Clear the previous opt-in list during additive config merge. Keep LCM
-      # disabled if an old plugin directory is restored from backup.
+      # Keep LCM disabled if an old plugin directory is restored from backup.
       plugins = {
-        enabled = [ ];
+        enabled = [ "qqbot" ];
         disabled = [ "hermes-lcm" ];
       };
 
@@ -746,6 +763,13 @@ in
       "user@1000.service"
     ];
     unitConfig.RequiresMountsFor = [ mediaRoot ];
+
+    # The left-core migrator checks the profile's installed plugins, not the bundled tree.
+    preStart = lib.mkAfter ''
+      qqbot_dir=${lib.escapeShellArg "${config.services.hermes-agent.stateDir}/.hermes/plugins/qqbot"}
+      ${pkgs.util-linux}/bin/setpriv --reuid=hermes --regid=hermes --init-groups ${pkgs.coreutils}/bin/install -d -m 0700 "$qqbot_dir"
+      ${pkgs.util-linux}/bin/setpriv --reuid=hermes --regid=hermes --init-groups ${pkgs.rsync}/bin/rsync -a --delete --chmod=Du=rwx,Dgo=,Fu=rw,Fgo= ${qqbotPlugin}/ "$qqbot_dir/"
+    '';
   };
 
   # Reconcile named profiles before Gateway startup.
