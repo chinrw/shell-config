@@ -81,6 +81,8 @@
   # Primary user — required by some homebrew + sudo modules.
   system.primaryUser = username;
 
+  services.openssh.extraConfig = "AuthenticationMethods publickey";
+
   users.users.${username} = {
     name = username;
     home = "/Users/${username}";
