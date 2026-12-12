@@ -16,7 +16,7 @@ let
   # catalog and does not use the OpenCode `openai/` naming convention.
   codexLuna = "gpt-6-luna";
   codexSol = "gpt-6-sol";
-  codexAstra = "gpt-6-astra";
+  codexAstra = "gpt-6.3-astra";
 
   # Explicit empty values clear endpoint credentials during additive config merge.
   codexTarget = model: {
