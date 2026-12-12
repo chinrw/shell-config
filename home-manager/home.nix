@@ -203,7 +203,7 @@ in
       [
         fd
         fzf
-        master.zellij
+        zellij
         duf # better df
         inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default
 
@@ -255,7 +255,7 @@ in
         mediainfo
         ffmpeg # yazi deps
         exiftool
-        master.yt-dlp # website video downloader
+        yt-dlp # website video downloader
         sampler # Tool for shell commands execution, visualization and alerting
         nmap # port scanner
         circumflex # 🌿 It's Hacker News in your terminal
