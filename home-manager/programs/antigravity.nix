@@ -86,13 +86,12 @@ in
     inputs.agy-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  # Point Antigravity CLI's global skill manifest at the shared ~/.agents/skills
-  # directory so it discovers the same skills without duplicating symlinks.
+  home.file.".gemini/config/skills/codex-delegate".source =
+    inputs.agent-skills.lib.skills.shared.codex-delegate;
   home.file.".gemini/config/skills.json".text = builtins.toJSON {
     entries = [
-      {
-        path = "${home}/.agents/skills";
-      }
+      { path = "${home}/.agents/skills"; }
+      { path = "${home}/.gemini/config/skills"; }
     ];
   };
 

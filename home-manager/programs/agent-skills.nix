@@ -22,7 +22,7 @@ let
 
   # The PR template conflicts with repo rules; setup is a one-off bootstrap.
   # Keep them available in Claude without making them resident in every agent.
-  sharedSkills =
+  sources =
     lib.attrsets.unionOfDisjoint
       (removeAttrs mattSkills [
         "pr"
@@ -38,6 +38,47 @@ let
     // {
       research = "${./agent-skills/research}";
     };
+
+  explicitOnly = [
+    "stop-that-shit"
+    "humanizer"
+    "code-review"
+    "grilling"
+    "wizard"
+    "neat-freak"
+    "tdd"
+  ];
+
+  # Codex reads openai.yaml; the other clients use SKILL.md frontmatter.
+  configureSkill =
+    name: source:
+    if lib.elem name explicitOnly || name == "diagnosing-bugs" then
+      pkgs.runCommand "skill-${name}" { } (
+        ''
+          cp -R ${source}/. "$out"
+          chmod -R u+w "$out"
+          cd "$out"
+        ''
+        + (
+          if name == "diagnosing-bugs" then
+            ''
+              sed -i 's/^description:.*/description: Diagnose complex bugs or performance regressions when the cause is unclear or the failure is hard to reproduce./' SKILL.md
+            ''
+          else
+            ''
+              sed -i '1a disable-model-invocation: true' SKILL.md
+              mkdir -p agents
+              if grep -qs 'allow_implicit_invocation:' agents/openai.yaml; then
+                sed -i 's/allow_implicit_invocation: true/allow_implicit_invocation: false/' agents/openai.yaml
+              else
+                printf '\npolicy:\n  allow_implicit_invocation: false\n' >> agents/openai.yaml
+              fi
+            ''
+        )
+      )
+    else
+      source;
+  sharedSkills = lib.mapAttrs configureSkill sources;
 
   # Codex and Pi read ~/.agents/skills directly. Claude needs its own entry
   # points, but not a separate plugin or a second copy of the catalog.
@@ -58,7 +99,10 @@ in
 {
   imports = [ inputs.agent-skills.homeManagerModules.default ];
 
-  programs.agent-skills.enable = true;
+  programs.agent-skills = {
+    enable = true;
+    exclude = [ "codex-delegate" ];
+  };
 
   home.file =
     lib.mapAttrs' (

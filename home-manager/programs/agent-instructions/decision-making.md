@@ -1,26 +1,11 @@
-# Proportionate implementation
+# Decisions
 
-- Make the smallest coherent change that satisfies the task and contract.
-  Skip unrelated edits, speculative abstractions, and code or prose written
-  only to preempt criticism.
-- Validate at the contract boundary for concrete, reachable failure modes.
-  Let wrapped commands and callees validate arguments they already check before
-  side effects, adding wrapper checks only when bad input would silently write
-  to the wrong place or cause destructive state changes first. Inside the
-  boundary, trust type, caller, and normal path invariants without "just in
-  case" checks.
-- Preserve error semantics. Return errors through the established path, and
-  add retries or fallbacks only when the task or contract defines them.
-- Fix invalid state at its source, keeping valid tests and required safety,
-  concurrency, and cleanup protections intact.
+Make the smallest complete change. Fix the cause and preserve error,
+safety, concurrency and cleanup guarantees. Add checks or recovery only
+for concrete failure modes that existing code misses.
 
-# When the Request Is Ambiguous
+Test observable behavior. Add a blocking check only when failure should
+stop the operation. Pin hashes only when exact content is required.
 
-- Read the relevant code, docs, and instructions before asking. Ask only when
-  a material choice (requirements, behavior, public interface, scope,
-  authorization, or irreversible effects) stays unresolved; resolve routine
-  internal choices from existing patterns.
-- Group related questions into one pass with concrete options and trade-offs,
-  using the agent's user-question tool (`AskUserQuestion` in Claude) when available.
-- Reuse preferences and authorizations already given in this session unless
-  the new action exceeds their scope.
+Resolve routine choices from local precedent. Group questions about unresolved
+decisions that affect behavior, scope, authorization or irreversible actions.
