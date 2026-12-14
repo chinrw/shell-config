@@ -1,6 +1,9 @@
 { lib, ... }:
 {
-  imports = [ ../proxmox-lxc.nix ];
+  imports = [
+    ../proxmox-lxc.nix
+    ../services/playroom-flamenco.nix
+  ];
 
   hardware.graphics.enable = true;
 
