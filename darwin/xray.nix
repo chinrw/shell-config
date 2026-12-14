@@ -8,6 +8,7 @@
 let
   xrayConfig = config.sops.secrets."xray.json".path;
   xray = pkgs.xray;
+  chatgptAddress = "127.0.0.2";
 
   physicalNetworkServices = [
     "Thunderbolt Ethernet Slot 0"
@@ -37,6 +38,11 @@ let
     bind-interfaces
     port=53
     server=127.0.0.1#1053
+    # The desktop WebSocket ignores proxy settings. Match only the apex,
+    # leaving subdomains and Mihomo's upstream DNS unchanged.
+    host-record=chatgpt.com,${chatgptAddress}
+    # HTTPS 1 . omits the upstream IP hints that could bypass the relay.
+    dns-rr=chatgpt.com,65,000100
     cache-size=0
     keep-in-foreground
     user=nobody
@@ -113,6 +119,30 @@ in
       ProcessType = "Background";
       StandardOutPath = "/Users/${username}/Library/Logs/xray.out.log";
       StandardErrorPath = "/Users/${username}/Library/Logs/xray.err.log";
+    };
+  };
+
+  # macOS requires the alias before bind, so a launchd socket would race
+  # the alias at boot. Only remove an address this job added itself.
+  launchd.daemons.chatgpt-relay = {
+    script = ''
+      set -eu
+      if ! /sbin/ifconfig lo0 inet | /usr/bin/grep -Fq "inet ${chatgptAddress} "; then
+        /sbin/ifconfig lo0 inet ${chatgptAddress}/32 alias
+        trap '/sbin/ifconfig lo0 inet ${chatgptAddress} -alias' EXIT
+      fi
+
+      # CONNECT by name to avoid resolving the target back to this listener.
+      ${pkgs.socat}/bin/socat TCP4-LISTEN:443,bind=${chatgptAddress},reuseaddr,fork,su=nobody \
+        PROXY:127.0.0.1:chatgpt.com:443,proxyport=10809 &
+      relay=$!
+      trap 'kill "$relay"' TERM
+      wait "$relay"
+    '';
+    serviceConfig = {
+      RunAtLoad = true;
+      KeepAlive = true;
+      StandardErrorPath = "/var/log/chatgpt-relay.err.log";
     };
   };
 
