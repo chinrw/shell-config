@@ -1,8 +1,8 @@
-{ ... }:
+{ config, ... }:
 {
   # btrbk needs the pool top level to see the subvolumes side by side.
   fileSystems."/mnt/btr_pool" = {
-    device = "/dev/disk/by-uuid/fcc7a60a-a40b-45c4-a463-ec8e5e3efb3a";
+    device = config.fileSystems."/".device;
     fsType = "btrfs";
     options = [
       "subvolid=5"

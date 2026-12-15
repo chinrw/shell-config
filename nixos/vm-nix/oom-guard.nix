@@ -7,8 +7,7 @@
 #
 # 2026-07-23 memory exhaustion: ~66 GiB anon (15 rust-analyzer instances
 # alone held 33 GiB), no swap. The box thrashed file pages for ~90 min and
-# journald died three times under its own audit double-write. Guards: zram
-# swap (zram.nix), oomd kill policies, audit rate limit.
+# journald died three times under its own audit double-write.
 { lib, ... }:
 {
   # Task cap per login user, as a drop-in on the user-.slice template.
@@ -46,15 +45,6 @@
     };
   };
 
-  # oomd only acts on cgroups carrying ManagedOOM* properties. Since
-  # 2026-09-06 only the swap trigger is wired: the 80%/30s pressure kill
-  # on -.slice and user.slice fired on plain compile load and took the
-  # whole login session; swap on the Optane zvol absorbs that load now.
-  # Upstream default, kept visible: it is the one number that still decides
-  # a kill.
-  systemd.oomd.settings.OOM.SwapUsedLimit = "90%";
-  # Swap over SwapUsedLimit: kill the biggest swap consumers.
-  systemd.slices."-".sliceConfig.ManagedOOMSwap = "kill";
   # 2G of system.slice (journald, sshd) protected from reclaim.
   systemd.slices."system".sliceConfig.MemoryLow = "2G";
 }

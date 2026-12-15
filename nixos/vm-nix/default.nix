@@ -19,8 +19,6 @@
     ./kdump.nix
     ./oom-guard.nix
     ./agents.nix
-    ./zswap.nix
-    ./swap.nix
     ./snapshots.nix
     ../services/reclaim-cargo-targets.nix
     ../services/rclone-progress.nix

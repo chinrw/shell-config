@@ -27,7 +27,7 @@
   fileSystems =
     let
       btrfs = subvol: {
-        device = "/dev/disk/by-uuid/fcc7a60a-a40b-45c4-a463-ec8e5e3efb3a";
+        device = "/dev/disk/by-uuid/fae3a88f-ffdf-4324-b3d4-3f62ab667837";
         fsType = "btrfs";
         options = [
           "subvol=${subvol}"
@@ -58,7 +58,7 @@
         options = (btrfs "@cache").options ++ [ "nofail" ];
       };
       "/boot" = {
-        device = "/dev/disk/by-uuid/A2E0-86A7";
+        device = "/dev/disk/by-uuid/5A44-A92C";
         fsType = "vfat";
         options = [
           "fmask=0077"
@@ -68,6 +68,18 @@
     };
 
   swapDevices = [ ];
+
+  # virtio-blk carries no rotational hint, so the kernel treats vd* as spinning.
+  services.udev.extraRules = ''
+    ACTION=="add|change", KERNEL=="vd[a-z]", ATTR{queue/rotational}="0"
+  '';
+
+  boot.kernel.sysctl = {
+    # Start reclaim early enough to leave headroom for atomic allocations.
+    "vm.watermark_scale_factor" = 125;
+    # Boost reclaim can only evict file pages and raises the min watermark.
+    "vm.watermark_boost_factor" = 0;
+  };
 
   networking.useDHCP = lib.mkDefault true;
 

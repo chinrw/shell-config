@@ -1,9 +1,5 @@
-# Coding agents run whatever -j their tools pick;
-# several compiling at once put the VM into oomd's kill on 2026-08-14 and
-# 2026-09-04. One slice caps how much swap all of them together may take, entered
-# through `agentsh`: everything started from that shell inherits the cgroup,
-# the agent daemons and nested agents included. A zellij or
-# tmux server already running outside stays outside; start a new one inside.
+# A zellij or tmux server already running outside the scope stays outside;
+# start a new one inside agentsh for its children to inherit the limits.
 { pkgs, ... }:
 let
   jobs = "8";
@@ -17,8 +13,7 @@ let
       if grep -q '/agents\.slice/' /proc/self/cgroup; then
         exec "$@"
       fi
-      # Defaults only: an explicit -j or -j$(nproc) bypasses them; the slice
-      # is the backstop.
+      # Explicit -j arguments override these defaults.
       export MAKEFLAGS=-j${jobs}
       export CARGO_BUILD_JOBS=${jobs}
       export CMAKE_BUILD_PARALLEL_LEVEL=${jobs}
@@ -31,14 +26,7 @@ let
   };
 in
 {
-  systemd.user.slices.agents = {
-    description = "Coding agents started through agentsh";
-    sliceConfig = {
-      # Half of the 128G zvol; the rest stays for shells, nested qemu and
-      # system.slice.
-      MemorySwapMax = "64G";
-    };
-  };
+  systemd.user.slices.agents.description = "Coding agents started through agentsh";
 
   environment.systemPackages = [ agentsh ];
 }
