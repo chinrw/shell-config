@@ -65,11 +65,20 @@ let
       export GIT_ASKPASS=${lib.escapeShellArg gitAskPass}
       export GIT_TERMINAL_PROMPT=0
 
+      # A moving main must not reset the clone retry budget.
+      clone_retries=0
       prepare_candidate() {
-        local github_token nix_config
+        local github_token nix_config clone_status
         repo_dir="$RUNTIME_DIRECTORY/repo-$1"
-        git clone --depth 1 --branch main --single-branch --no-tags \
-          ${lib.escapeShellArg repoUrl} "$repo_dir"
+        until git clone --depth 1 --branch main --single-branch --no-tags \
+          ${lib.escapeShellArg repoUrl} "$repo_dir"; do
+          clone_status=$?
+          (( clone_retries < 3 )) || return "$clone_status"
+          clone_retries=$((clone_retries + 1))
+          printf 'shell-config updater: clone failed; retry %s/3 in 10s\n' "$clone_retries" >&2
+          sleep 10
+          repo_dir="$RUNTIME_DIRECTORY/repo-$1-retry-$clone_retries"
+        done
         git -C "$repo_dir" config --local user.name 'Ruowen Qin'
         git -C "$repo_dir" config --local user.email 'chinqrw@gmail.com'
 

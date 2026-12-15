@@ -78,13 +78,7 @@ let
               if scope == "user":
                   command.append("--user")
               command += ["-u", unit, "-n", "50", "--no-pager"]
-              subject = f"[Failed] {task} on {host}"
-              body = (
-                  f"{task} failed on {host}.\n\n"
-                  f"Reason: {reason}\n{details}\nService: {unit}\n\n"
-                  f"To investigate, sign in to {host} and check the latest logs:\n\n"
-                  f"  {shlex.join(command)}\n"
-              )
+              logs = None
               if unit == "shell-config-updater.service":
                   invocation = os.environ.get("MONITOR_INVOCATION_ID", "")
                   logs = "Logs unavailable: the failed invocation ID was not provided."
@@ -97,8 +91,21 @@ let
                               check=True, timeout=10,
                           )
                           logs = completed.stdout.strip() or "No journal entries were found for the failed run."
-                      except (OSError, subprocess.SubprocessError):
-                          logs = "Logs unavailable: reading the failed invocation's journal failed."
+                      except subprocess.TimeoutExpired as exc:
+                          logs = f"Logs unavailable: journalctl timed out after {exc.timeout}s."
+                      except subprocess.CalledProcessError as exc:
+                          logs = (exc.stderr or "").strip()
+                          logs += f"\nLogs unavailable: journalctl exited with status {exc.returncode}."
+                      except (OSError, subprocess.SubprocessError) as exc:
+                          logs = f"Logs unavailable: could not run journalctl: {exc}"
+              subject = f"[Failed] {task} on {host}"
+              body = (
+                  f"{task} failed on {host}.\n\n"
+                  f"Reason: {reason}\n{details}\nService: {unit}\n\n"
+                  f"To investigate, sign in to {host} and check the journal:\n\n"
+                  f"  {shlex.join(command)}\n"
+              )
+              if logs is not None:
                   # Redact common credential formats before adding journal output to email.
                   logs = re.sub(
                       r"(?im)^.*\b(?:authorization|cookie|[\w-]*(?:password|passwd|token|secret|api[_-]?key)[\w-]*)\b[\"']?\s*[:=].*$",
