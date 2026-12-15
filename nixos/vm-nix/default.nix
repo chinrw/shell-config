@@ -118,9 +118,6 @@
 
       5000 # local binary cache
 
-      8000
-      8443 # tt-sync
-
       8765 # chatgpt-linker task exchange
       8787
 
