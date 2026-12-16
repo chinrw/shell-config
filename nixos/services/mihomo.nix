@@ -107,6 +107,9 @@ in
         "CAP_NET_BIND_SERVICE"
       ];
       PrivateUsers = lib.mkForce false;
+      # Go's netlink route lookup during DIRECT UDP dials requires AF_NETLINK;
+      # the upstream module only includes it when tunMode is enabled.
+      RestrictAddressFamilies = lib.mkForce "AF_INET AF_INET6 AF_NETLINK";
       Restart = "on-failure";
       RestartSec = "5s";
     };
