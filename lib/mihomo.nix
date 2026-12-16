@@ -1,7 +1,7 @@
 {
   # Render the shared mihomo YAML template for sops.templates on macOS and NixOS.
   # nameserver-policy is emitted verbatim because Mihomo matches first-hit and
-  # Nix attrsets sort keys alphabetically (putting geosite:cn before google@cn).
+  # Nix attrsets sort keys alphabetically (putting geosite:cn before domain overrides).
   mkConfig =
     {
       secretPlaceholder,
@@ -16,7 +16,24 @@
     }:
     let
       homeWeb = import ./home-web.nix;
+      proxyLib = import ./proxy.nix;
       indent2 = s: "  " + builtins.replaceStrings [ "\n" ] [ "\n  " ] s;
+
+      googleCnDnsPolicy = builtins.concatStringsSep "\n" (
+        map (
+          d:
+          "    '+.${d}':\n"
+          + "      - 'https://1.1.1.1/dns-query#EGRESS'\n"
+          + "      - 'https://8.8.8.8/dns-query#EGRESS'"
+        ) proxyLib.googleCnDomains
+      );
+
+      # Match Google's .cn suffixes explicitly rather than GEOSITE,google@cn:
+      # xray-rules-dat's google@cn includes China GGC regexes (sn-(2x3|ni5|j5o))
+      # whose ISP-local caches drop connections from overseas egress IPs.
+      googleCnRules = builtins.concatStringsSep "\n" (
+        map (d: "  - DOMAIN-SUFFIX,${d},EGRESS") proxyLib.googleCnDomains
+      );
 
       listeners = builtins.concatStringsSep "\n" (
         map indent2 (
@@ -147,9 +164,7 @@
           - https://223.5.5.5/dns-query
           - https://doh.pub/dns-query
         nameserver-policy:
-          'geosite:google@cn':
-            - 'https://1.1.1.1/dns-query#EGRESS'
-            - 'https://8.8.8.8/dns-query#EGRESS'
+      ${googleCnDnsPolicy}
           '+.midashood.top':
             - https://223.5.5.5/dns-query
           '+.ntp.org':
@@ -210,7 +225,7 @@
       rules:
       ${selfRule}
         - GEOSITE,dlsite,CLASH-JP
-        - GEOSITE,google@cn,EGRESS
+      ${googleCnRules}
         - IP-CIDR,223.5.5.5/32,DIRECT,no-resolve
         - IP-CIDR,114.114.114.114/32,DIRECT,no-resolve
         - IP-CIDR,104.237.155.94/32,DIRECT,no-resolve

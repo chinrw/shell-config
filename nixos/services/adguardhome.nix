@@ -9,11 +9,15 @@ let
   chinaDnsUpstreams =
     let
       chinaDoh = "https://223.5.5.5/dns-query https://doh.pub/dns-query";
+      googleCnRules = lib.concatMapStringsSep "\n" (
+        d: "[/${d}/]127.0.0.1:5353"
+      ) (import ../../lib/proxy.nix).googleCnDomains;
     in
     pkgs.runCommand "adguard-china-upstreams" { } ''
       {
         echo "127.0.0.1:5353"
         echo "[/cn/]${chinaDoh}"
+        printf '%s\n' ${lib.escapeShellArg googleCnRules}
         sed -nE 's|^server=/([^/]+)/.*$|[/\1/]${chinaDoh}|p' \
           ${inputs.dnsmasq-china-list}/accelerated-domains.china.conf
       } > $out

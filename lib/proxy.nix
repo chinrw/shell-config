@@ -13,4 +13,17 @@
     "100.64.0.0/10"
     ".localdomain"
   ];
+
+  # Google's .cn zones would otherwise match domestic .cn rules and go direct,
+  # letting Google assign ISP-local China GGC caches.
+  googleCnDomains = [
+    "g.cn"
+    "ggpht.cn"
+    "gkecnapps.cn"
+    "google.cn"
+    "googleapis.cn"
+    "googlecnapps.cn"
+    "gstatic.cn"
+    "gstaticcnapps.cn"
+  ];
 }
