@@ -17,8 +17,6 @@ in
       dnsProvider = "namesilo";
       # Internal DNS must not hide the public challenge records during renewal.
       dnsResolver = "8.8.8.8:53";
-      # NameSilo TXT records have a one-hour TTL; recursive caches can retain an older challenge.
-      extraLegoFlags = [ "--dns.propagation.disable-rns" ];
       credentialFiles.NAMESILO_API_KEY_FILE = config.sops.secrets.namesilo-api-key.path;
     };
   };
