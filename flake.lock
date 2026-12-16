@@ -110,11 +110,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797131776,
-        "narHash": "sha256-JE+RQ/9anGbtcPLd7/CScmcgazDboJ4dDMHAXFw0330=",
+        "lastModified": 1797385480,
+        "narHash": "sha256-MPYV98KJ81A3a2l8yvH2MkHvhyIYA0+4nZFr8uw/6t0=",
         "owner": "chinrw",
         "repo": "codex-cli-nix",
-        "rev": "46c1ed1221c5fe24fb87dc13ef5c69fc17efa0d4",
+        "rev": "9cd02d54e0e29cc0754900cde2153a866687f16b",
         "type": "github"
       },
       "original": {
