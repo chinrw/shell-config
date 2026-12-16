@@ -27,6 +27,13 @@ in
   services.caddy = {
     enable = true;
     openFirewall = false;
+    # Disable HTTP/3 so Caddy does not bind *:443/udp and conflict with
+    # transparent UDP reply sockets on port 443.
+    globalConfig = ''
+      servers {
+        protocols h1 h2
+      }
+    '';
     virtualHosts = lib.mapAttrs' (
       name: upstream:
       lib.nameValuePair "${name}.${zone}" {
