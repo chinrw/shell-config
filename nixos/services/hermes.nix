@@ -603,11 +603,15 @@ in
       # Commands run inside the container; Hermes expands credentials from .env.
       # qB exposes only the bounded operations listed below.
       mcp_servers = {
-        lrr_readonly = {
-          command = "/data/workspace/media-mcp/.venv/bin/media-mcp-lrr";
-          args = [ ];
+        shuku_readonly = {
+          command = "/data/workspace/media-mcp/.venv/bin/python";
+          args = [
+            "-B"
+            "-m"
+            "media_mcp.shuku.server"
+          ];
           env = {
-            LRR_URL = "http://192.168.0.241:3001";
+            SHUKU_URL = "http://192.168.0.231:3002";
           };
           connect_timeout = 15;
           timeout = 120;
@@ -829,7 +833,7 @@ in
         '') specialistProfileAssets
       )}
 
-      # Additive merges retain removed keys, so retire the old model entries
+      # Additive merges retain removed keys, so retire the old MCP and model entries
       # in both the default config and the managed profiles.
       ${pkgs.python3.withPackages (ps: [ ps.pyyaml ])}/bin/python3 - "$hermes_home" <<'PY'
       import sys
@@ -844,6 +848,7 @@ in
           if not path.exists():
               continue
           config = yaml.safe_load(path.read_text())
+          (config.get("mcp_servers") or {}).pop("lrr_readonly", None)
           config.get("model_aliases", {}).pop("terra", None)
           overrides = config.get("agent", {}).get("reasoning_overrides", {})
           for model in ("gpt-5.6-luna", "gpt-5.6-terra", "gpt-5.6-sol"):
