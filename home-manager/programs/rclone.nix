@@ -2,12 +2,16 @@
   config,
   lib,
   pkgs,
+  hostname,
   progressEnabled ? false,
   downloaderEnabled ? false,
   ...
 }:
 
 let
+  # vm-nix only provides the FUSE 3 setuid wrapper.
+  fusermount =
+    if hostname == "vm-nix" then "/run/wrappers/bin/fusermount3" else "/run/wrappers/bin/fusermount";
   progressDir = "/var/lib/rclone-progress/view/native";
   nativeLogFlags = lib.optionalString progressEnabled (
     "--use-json-log --stats 10s "
@@ -81,7 +85,7 @@ let
             # Drop any stale mount left by an unclean stop. A leftover blocks
             # every remount ("directory already mounted"). "-" ignores the
             # error when there is nothing to clean.
-            "-/run/wrappers/bin/fusermount -zu ${MOUNT_DIR}"
+            "-${fusermount} -zu ${MOUNT_DIR}"
             # rclone does not create the mount point, and a new host has none.
             "${pkgs.coreutils}/bin/mkdir -p ${MOUNT_DIR}"
           ];
@@ -133,7 +137,7 @@ let
           ExecStartPost = "${pkgs.bash}/bin/bash -c ${POST_MOUNT_SCRIPT}";
           # Setuid wrapper, not the store binary: unmounting FUSE as non-root
           # is otherwise "Operation not permitted".
-          ExecStop = "/run/wrappers/bin/fusermount -zu ${MOUNT_DIR}";
+          ExecStop = "${fusermount} -zu ${MOUNT_DIR}";
           Environment = [ "PATH=/run/wrappers/bin/:$PATH" ];
           Restart = "always";
           RestartSec = "10s";

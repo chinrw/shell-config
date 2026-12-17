@@ -53,7 +53,12 @@ in
   ]
   ++ lib.optionals (hasFeature "rclone") [
     (import ./programs/rclone.nix {
-      inherit config lib pkgs;
+      inherit
+        config
+        lib
+        pkgs
+        hostname
+        ;
       progressEnabled = hasFeature "rclone-progress";
       downloaderEnabled = hasFeature "rclone-downloader";
     })
