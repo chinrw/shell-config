@@ -18,7 +18,6 @@
   services.lanraragi = {
     enable = true;
     port = 3001;
-    openFirewall = true;
     redis.port = 6381;
   };
 
@@ -44,7 +43,10 @@
   users.groups.redis-lanraragi.gid = 994;
   users.users.redis-lanraragi.uid = 995;
 
+  # Keep the state directories and their owners intact while Shuku takes over.
+  systemd.services.redis-lanraragi.enable = false;
   systemd.services.lanraragi = {
+    enable = false;
     unitConfig.RequiresMountsFor = [ "/mnt/data" ];
     environment = config.networking.proxy.envVars // {
       # Mojolicious needs this flag to honor the inherited proxy variables.
