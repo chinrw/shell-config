@@ -1211,11 +1211,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797542099,
-        "narHash": "sha256-u1Kx2e7U3sSzIfFW5R2Fx5L6va26pQ57kxSoY+0PgNU=",
+        "lastModified": 1797560736,
+        "narHash": "sha256-b3PtIFGctFkx7Vf/HQEAncWPAeApZ0gmVwls9DMS7/M=",
         "owner": "chinrw",
         "repo": "shuku",
-        "rev": "d7e9d986e3735daa7d31d67892b7c8ed51674abc",
+        "rev": "5e9e7102dd6c7f125fdf39cd0f4b41a9cc6335bd",
         "type": "github"
       },
       "original": {
