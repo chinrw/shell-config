@@ -82,6 +82,7 @@ in
       "trusted"
     ];
     extraPackages = with pkgs; [
+      curl
       docker
       python3
       qemu
@@ -109,6 +110,8 @@ in
       InaccessiblePaths = lib.optional (name != "stocks") "-/cache/stocks-ci";
       OOMScoreAdjust = runner.oomScoreAdjust or 0;
       PrivateUsers = false;
+      # Workflow container jobs read /proc/1/cgroup before creating the job network.
+      ProtectProc = "default";
       RestrictNamespaces = "user mnt pid ipc net";
       SystemCallFilter = [
         "@system-service"
