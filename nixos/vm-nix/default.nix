@@ -207,7 +207,7 @@
   sops.secrets."xray" = {
     owner = "root";
     sopsFile = ../../secrets/xray_upstream.conf;
-    path = "/etc/xray/xray_client.conf";
+    path = "/etc/xray/xray_client.json";
     format = "binary";
     restartUnits = [ "xray.service" ];
   };
@@ -215,7 +215,7 @@
   services.xray = {
     enable = true;
     package = pkgs.xray;
-    settingsFile = "/etc/xray/xray_client.conf";
+    settingsFile = config.sops.secrets."xray".path;
   };
 
   services = {

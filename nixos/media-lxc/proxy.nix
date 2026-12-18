@@ -8,7 +8,7 @@
     })
   ];
 
-  sops.secrets.xray = {
+  sops.secrets."xray.json" = {
     sopsFile = ../../secrets/xray_upstream.conf;
     format = "binary";
     mode = "0400";
@@ -58,6 +58,6 @@
   services.xray = {
     enable = true;
     package = pkgs.xray;
-    settingsFile = config.sops.secrets.xray.path;
+    settingsFile = config.sops.secrets."xray.json".path;
   };
 }
