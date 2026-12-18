@@ -226,11 +226,6 @@
     #   tokenKeyFile = "/etc/nixos/secrets/kavita_token.key";
     #   # make sure the service user can read the key
     # };
-    # lanraragi = {
-    #   enable = true;
-    #   package = pkgs.lanraragi;
-    #   port = 3001;
-    # };
 
   };
   # users.users.kavita.extraGroups = [ "kavita" ];
@@ -263,11 +258,6 @@
       "x-systemd.automount" # lazy-mount on first access
     ];
     neededForBoot = false;
-  };
-
-  systemd.services.lanraragi.environment = {
-    http_proxy = "http://192.168.0.254:10809";
-    https_proxy = "http://192.168.0.254:10809";
   };
 
 }
