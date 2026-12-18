@@ -16,6 +16,7 @@
       port = 3002;
       openFirewall = true;
       environment = config.networking.proxy.envVars;
+      upscale.enable = true;
     };
     instances.manga = {
       libraryDir = "/mnt/data/harmony/漫画";
@@ -24,6 +25,7 @@
       port = 3003;
       openFirewall = true;
       environment = config.networking.proxy.envVars;
+      upscale.enable = true;
     };
   };
 }
