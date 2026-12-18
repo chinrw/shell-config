@@ -32,9 +32,27 @@ in
 
     exclude = [
       ".cache"
+      ".direnv"
+      ".venv"
+      ".ws-cargo-home"
+      "__pycache__"
+      "node_modules"
+      "target"
+      "test/initramfs/build"
       # A lost machine key is replaced and re-keyed with the admin key, so a
       # copy in the backup only widens who can decrypt the secrets.
       "${home}/.config/sops/age"
+      "${home}/.antigravity-hub-server"
+      "${home}/.cargo/git"
+      "${home}/.cargo/registry"
+      "${home}/.codex/packages"
+      "${home}/.conda/pkgs"
+      "${home}/.local/share/pnpm/store"
+      "${home}/.local/share/uv/python"
+      "${home}/.m2/repository"
+      "${home}/.npm"
+      "${home}/.rustup"
+      "${home}/.zed_server"
     ];
 
     extraBackupArgs = [
@@ -42,6 +60,7 @@ in
       "--group-by=host"
       "--retry-lock=30m"
       "--one-file-system"
+      "--exclude-caches"
       "--tag"
       hostname
       "--tag"
