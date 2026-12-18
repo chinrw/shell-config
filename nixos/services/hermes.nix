@@ -622,8 +622,18 @@ in
               "list_archives"
               "search_archives"
               "get_archive"
+              "get_archive_pages"
               "get_files"
+              "page_sha256"
               "fingerprint_page"
+              "lookup_archives"
+              "list_duplicates"
+              "list_archive_files"
+              "near_versions"
+              "version_preview"
+              "preview_18comic_metadata"
+              "metadata_candidates"
+              "get_metadata_candidate"
             ];
             prompts = false;
             resources = false;
