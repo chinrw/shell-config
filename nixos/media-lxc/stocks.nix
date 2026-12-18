@@ -19,8 +19,8 @@
     mode = "0400";
   };
 
-  # CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`. It lasts a year and
-  # does not refresh, unlike a /login session that would be stored in ~/.claude.
+  # Server-only API keys (such as search providers or COMMANDCODE_API_KEY)
+  # loaded by stocks-server via EnvironmentFile.
   sops.secrets.stocks-environment = {
     sopsFile = ../../secrets/stocks.env;
     format = "dotenv";
@@ -43,12 +43,8 @@
     ];
     environment = {
       PROXY = config.networking.proxy.default;
-      ANALYZER_ENGINE = "claude_cli";
-      # Subscription mode blanks ANTHROPIC_API_KEY for the Claude CLI, which
-      # would otherwise outrank CLAUDE_CODE_OAUTH_TOKEN.
-      ANALYZER_CLI_USE_SUBSCRIPTION = "true";
-      ANALYZER_CLI_MAX_TURNS = "30";
-      ANALYZER_CLI_MAX_PARALLEL_AGENTS = "3";
+      # baostock rejects this host with a permanent blacklist error.
+      RESILIENCE_DISABLED_SOURCES = "baostock";
     };
   };
 }
