@@ -9,3 +9,9 @@ stop the operation. Pin hashes only when exact content is required.
 
 Resolve routine choices from local precedent. Group questions about unresolved
 decisions that affect behavior, scope, authorization or irreversible actions.
+
+# Shell
+
+In zsh, narrow globs at the first directory level or use `find` or
+`os.scandir()` for large directories. Broad intermediate globs such as
+`/nix/store/*/bin/...` can exhaust memory before `head` limits output.
