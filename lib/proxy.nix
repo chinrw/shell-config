@@ -12,6 +12,7 @@
     "172.16.0.0/12"
     "100.64.0.0/10"
     ".localdomain"
+    ".${(import ./home-web.nix).zone}"
   ];
 
   # Google's .cn zones would otherwise match domestic .cn rules and go direct,

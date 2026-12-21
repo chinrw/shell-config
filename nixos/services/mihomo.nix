@@ -44,6 +44,7 @@ in
       content = mihomoLib.mkConfig {
         secretPlaceholder = config.sops.placeholder."clash/controller_secret";
         inherit providerPath lanAddress lanSocksUdp;
+        hosts = (import ../../lib/home-web.nix).hosts;
         enableTproxy = true;
         enableSniffer = true;
         blockedSelfCidrs = [

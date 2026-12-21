@@ -89,7 +89,7 @@
     hostName = hostname;
     networkmanager.enable = true;
     proxy.default = "http://192.168.0.240:10809";
-    proxy.noProxy = "10.0.0.0/24,192.168.0.0/24,127.0.0.1,0.0.0.0,localhost,.localdomain";
+    proxy.noProxy = "10.0.0.0/24,192.168.0.0/24,127.0.0.1,0.0.0.0,localhost,.localdomain,.home.midashood.top";
     # The router returns sinkhole addresses for Slack WebSockets.
     # Keep a fallback in case the local AdGuard is down.
     nameservers = [
