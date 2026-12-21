@@ -850,6 +850,22 @@
     },
     "nixpkgs_5": {
       "locked": {
+        "lastModified": 1796459985,
+        "narHash": "sha256-AZFmkgxVzf8pAhn1IBXYyU2NJbHI5o0zg+6ptEIfHbA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "81aaf405385a4a2b475fa9983647adf5e057f87b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_6": {
+      "locked": {
         "lastModified": 1791637130,
         "narHash": "sha256-TuvwvSjJrpqyIYdjhQ7Wu+ADVfeOpO2Um21/V7TOubw=",
         "owner": "NixOS",
@@ -992,6 +1008,7 @@
         "pwndbg": "pwndbg",
         "rust-overlay": "rust-overlay",
         "rustowl-overlay": "rustowl-overlay",
+        "shiome": "shiome",
         "shuku": "shuku",
         "sops-nix": "sops-nix",
         "stop-that-shit": "stop-that-shit",
@@ -1083,6 +1100,24 @@
       "original": {
         "owner": "nix-community",
         "repo": "rustowl-flake",
+        "type": "github"
+      }
+    },
+    "shiome": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_5"
+      },
+      "locked": {
+        "lastModified": 1797693349,
+        "narHash": "sha256-k2UM/YZiIR4pVtXk5mv6+pVeQuyE1c79O+2fRSvgl+8=",
+        "owner": "QWERChin",
+        "repo": "shiome",
+        "rev": "4b165c75a0676894160c11edff4fb44085daa952",
+        "type": "github"
+      },
+      "original": {
+        "owner": "QWERChin",
+        "repo": "shiome",
         "type": "github"
       }
     },
@@ -1250,7 +1285,7 @@
     },
     "telegram-reader": {
       "inputs": {
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": "nixpkgs_6"
       },
       "locked": {
         "lastModified": 1793262763,

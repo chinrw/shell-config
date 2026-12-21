@@ -135,6 +135,9 @@
     # build CI tested are only valid with the nixpkgs it locks.
     kikoeru-neo.url = "github:QWERChin/kikoeru-neo";
 
+    # shiome keeps its own nixpkgs so its pnpm dependency hash stays reproducible.
+    shiome.url = "github:QWERChin/shiome";
+
     shuku = {
       url = "github:chinrw/shuku";
       inputs.nixpkgs.follows = "nixpkgs";

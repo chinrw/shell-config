@@ -20,6 +20,8 @@ in
     ./openlist.nix
     ./kikoeru-neo.nix
     ./shuku.nix
+    ./suwayomi.nix
+    ./shiome.nix
     ./stocks.nix
     (import ../services/aria2.nix {
       inherit
