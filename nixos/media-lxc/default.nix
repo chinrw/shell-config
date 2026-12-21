@@ -52,6 +52,9 @@ in
   # refuses unless user_allow_other is set. proxmox-lxc.nix turns it off.
   programs.fuse.userAllowOther = lib.mkForce true;
 
+  # The downloader creates the directory with the shared dataset's reader ACL.
+  systemd.tmpfiles.rules = [ "e /mnt/data/.rclone-progress/native - - - m:7d -" ];
+
   hardware.graphics.enable = true;
 
   # Jellyfin clients use caddy on this host. 8096 stays open for LAN players

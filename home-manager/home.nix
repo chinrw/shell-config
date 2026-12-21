@@ -63,9 +63,6 @@ in
       downloaderEnabled = hasFeature "rclone-downloader";
     })
   ]
-  ++ lib.optionals (hostname == "vm-nix") [
-    ./programs/hermes-media-view.nix
-  ]
   ++ lib.optionals (hostname == "nixos-lxc") [
     ./programs/oracle.nix
     ./services/git-signing-agent.nix

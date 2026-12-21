@@ -12,7 +12,7 @@ let
   # vm-nix only provides the FUSE 3 setuid wrapper.
   fusermount =
     if hostname == "vm-nix" then "/run/wrappers/bin/fusermount3" else "/run/wrappers/bin/fusermount";
-  progressDir = "/var/lib/rclone-progress/view/native";
+  progressDir = "/mnt/data/.rclone-progress/native";
   nativeLogFlags = lib.optionalString progressEnabled (
     "--use-json-log --stats 10s "
     + "--log-file=${progressDir}/\${INVOCATION_ID}.jsonl "
@@ -21,11 +21,15 @@ let
   progressStart = pkgs.writeShellScript "rclone-progress-start" ''
     set -eu
     umask 027
+    ${pkgs.coreutils}/bin/mkdir -p -m 2750 ${lib.escapeShellArg progressDir}
     prefix="${progressDir}/$INVOCATION_ID"
-    ${pkgs.coreutils}/bin/install -m 0640 /dev/null "$prefix.jsonl"
+    # install strips the inherited reader ACL, while a default ACL overrides umask.
+    (set -C; : > "$prefix.jsonl")
+    ${pkgs.coreutils}/bin/chmod 0640 "$prefix.jsonl"
     printf '{"schema":"rclone_execution_v1","invocation_id":"%s","boot_id":"%s","at":%s}\n' \
       "$INVOCATION_ID" "$(${pkgs.coreutils}/bin/cat /proc/sys/kernel/random/boot_id)" \
       "$(${pkgs.coreutils}/bin/date +%s)" > "$prefix.started.tmp"
+    ${pkgs.coreutils}/bin/chmod 0640 "$prefix.started.tmp"
     ${pkgs.coreutils}/bin/mv "$prefix.started.tmp" "$prefix.started.json"
   '';
   progressStop = pkgs.writeShellScript "rclone-progress-stop" ''
@@ -35,6 +39,7 @@ let
     printf '{"schema":"rclone_execution_v1","invocation_id":"%s","result":"%s","code":"%s","status":"%s","at":%s}\n' \
       "$INVOCATION_ID" "''${SERVICE_RESULT:-unknown}" "''${EXIT_CODE:-unknown}" \
       "''${EXIT_STATUS:-unknown}" "$(${pkgs.coreutils}/bin/date +%s)" > "$prefix.finished.tmp"
+    ${pkgs.coreutils}/bin/chmod 0640 "$prefix.finished.tmp"
     ${pkgs.coreutils}/bin/mv "$prefix.finished.tmp" "$prefix.finished.json"
   '';
   rcloneService =

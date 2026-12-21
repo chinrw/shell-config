@@ -1,7 +1,6 @@
 {
   inputs,
   config,
-  lib,
   pkgs,
   hostname,
   username,
@@ -21,8 +20,6 @@
     ./agents.nix
     ./snapshots.nix
     ../services/reclaim-cargo-targets.nix
-    ../services/rclone-progress.nix
-    ../services/hermes.nix
     inputs.telegram-reader.nixosModules.default
     ../services/flaresolverr.nix
     ./browser-agents.nix
@@ -93,17 +90,8 @@
     networkmanager.enable = true;
     proxy.default = "http://192.168.0.240:10809";
     proxy.noProxy = "10.0.0.0/24,192.168.0.0/24,127.0.0.1,0.0.0.0,localhost,.localdomain";
-    # Resolve through the local AdGuard instead of the router. 192.168.0.1,
-    # AliDNS and AdGuard's previous upstreams all answer
-    # wss-primary.slack.com and edgeapi.slack.com with 112.121.185.234, a
-    # sinkhole that 302s to baidu.com under a certificate whose only SAN is
-    # that IP, so Slack Socket Mode fails TLS hostname verification and hermes
-    # receives no Slack events. slack.com, api.slack.com, files.slack.com and
-    # wss-backup.slack.com still resolve correctly, which is why the REST API
-    # kept working and only the websocket broke. Direct connections to Slack's
-    # real addresses verify fine, so only resolution is affected.
-    #
-    # 1.1.1.1 is second so a stopped AdGuard cannot take DNS down with it.
+    # The router returns sinkhole addresses for Slack WebSockets.
+    # Keep a fallback in case the local AdGuard is down.
     nameservers = [
       "127.0.0.1"
       "1.1.1.1"

@@ -180,8 +180,8 @@ it during activation with nobody there to type one
 - Home-manager reads `secrets/common.yaml`. Hosts flagged `isPublic` read
   `secrets/public/hosts.yaml` instead. System secrets for one host live in
   `secrets/hosts/<host>.yaml`. Files for a single service, such as
-  `secrets/xray.conf` or `secrets/hermes.env`, are declared next to the
-  service that reads them. `secrets/archive.yaml` holds values no host reads.
+  `secrets/xray.conf`, are declared next to the service that reads them.
+  `secrets/archive.yaml` holds values no host reads.
 - Edit a file on the admin machine with the admin key loaded, for example
   `sops secrets/common.yaml`. After adding a machine's key to `.sops.yaml`, run
   `sops updatekeys` on each file it should read.

@@ -47,12 +47,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # use hermes own flake
-    hermes-agent = {
-      url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
     # Recovery uses Telethon internals, so keep its tested nixpkgs pin.
     telegram-reader.url = "github:chinrw/telegram-reader";
 
@@ -552,6 +546,8 @@
             "atuin-sync"
             "dev-tools"
             "rclone"
+            "rclone-downloader"
+            "rclone-progress"
             "restic"
           ];
           extraModules = [
@@ -600,8 +596,6 @@
             "dev-tools"
             "nix-gc"
             "rclone"
-            "rclone-downloader"
-            "rclone-progress"
             "restic"
             "syncthing"
           ];

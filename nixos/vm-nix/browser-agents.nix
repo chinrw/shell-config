@@ -1,12 +1,21 @@
-{ ... }:
+{ config, ... }:
 {
   imports = [ ../services/browser-agent.nix ];
+
+  # Browser profiles and shared filesystem ACLs depend on these numeric IDs.
+  users.groups.hermes.gid = 985;
+  users.users.hermes = {
+    isSystemUser = true;
+    uid = 987;
+    group = "hermes";
+    home = "/var/lib/hermes";
+    createHome = true;
+  };
 
   services.browser-agent = {
     enable = true;
     listenAddress = "192.168.0.240";
-    # Match Hermes' profile ownership; Chromium cannot run its sandbox as root.
-    uid = 987;
+    uid = config.users.users.hermes.uid;
     # Bridged containers on this host need the proxy for outbound connections.
     proxy = "http://192.168.0.240:10809";
 
@@ -19,6 +28,7 @@
         runtimeDir = "/var/lib/hermes/workspace/browser-agent-runtime";
         cdpPort = 9222;
         novncPort = 6080;
+        cdpAllowedSources = [ "192.168.0.243" ];
       };
       baidu = {
         containerName = "browser-agent-baidu";
@@ -26,6 +36,7 @@
         runtimeDir = "/var/lib/hermes/home/baidu-share-transfer/browser-agent-runtime";
         cdpPort = 9322;
         novncPort = 6081;
+        cdpAllowedSources = [ "192.168.0.243" ];
       };
       general = {
         containerName = "browser-agent-general";
@@ -36,6 +47,7 @@
         cdpAllowedSources = [
           "192.168.0.231"
           "192.168.0.242"
+          "192.168.0.243"
         ];
         proxyBypass = [ "192.168.0.242" ];
       };
