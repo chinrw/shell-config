@@ -2,8 +2,8 @@
 {
   imports = [ inputs.shuku.nixosModules.default ];
 
-  # Some library directories require the users group. The module still mounts
-  # the content directories read-only.
+  # Library directories require the users group for reading and file deletion
+  # when allowFileDeletion is enabled.
   users.users.shuku.extraGroups = [ "users" ];
 
   # Keep console settings in each database so restarts preserve UI changes.
@@ -15,6 +15,7 @@
       listenAddress = "192.168.0.231";
       port = 3002;
       openFirewall = true;
+      allowFileDeletion = true;
       environment = config.networking.proxy.envVars;
       upscale.enable = true;
     };
@@ -24,6 +25,7 @@
       listenAddress = "192.168.0.231";
       port = 3003;
       openFirewall = true;
+      allowFileDeletion = true;
       environment = config.networking.proxy.envVars;
       upscale.enable = true;
     };

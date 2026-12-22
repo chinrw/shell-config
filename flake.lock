@@ -1128,11 +1128,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797825364,
-        "narHash": "sha256-GpydCQlmfQZfOlfSj7JEy6EC7JZvcMxJHTy8qe6r7Bk=",
+        "lastModified": 1797932125,
+        "narHash": "sha256-rPe+CmHDoCdgRRLV6laNbIsGsc2XfVNcJk4TNHLaMuE=",
         "owner": "chinrw",
         "repo": "shuku",
-        "rev": "65180ad4ae12253f01d038d66c5dc639cd3d0a37",
+        "rev": "dac6f4fa20ad7f51f61aacaadf919b6c6cb79b55",
         "type": "github"
       },
       "original": {
