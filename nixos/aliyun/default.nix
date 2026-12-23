@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   username,
   ...
@@ -69,12 +70,22 @@
   networking.firewall.checkReversePath = "strict";
   boot.kernel.sysctl."net.ipv4.conf.eth0.rp_filter" = 1;
 
+  services.journald.settings.Journal.SystemMaxUse = "100M";
+
+  # Small cloud disk: keep only current + previous generation.
+  programs.nh.clean.extraArgs = "--keep 2";
+
   nix.settings = {
     substituters = [
       "https://mirrors.ustc.edu.cn/nix-channels/store?priority=39"
       "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
     ];
     require-sigs = true;
+    # Small cloud server: avoid retaining build-only outputs and derivations.
+    keep-outputs = lib.mkForce false;
+    keep-derivations = lib.mkForce false;
+    min-free = 2 * 1024 * 1024 * 1024;
+    max-free = 6 * 1024 * 1024 * 1024;
     max-jobs = 1;
     cores = 2;
     connect-timeout = 5;

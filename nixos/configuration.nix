@@ -80,14 +80,6 @@
       # Opinionated: disable channels
       channel.enable = false;
 
-      # auto cleanup
-      gc = {
-        automatic = lib.mkDefault true;
-        dates = lib.mkDefault "03:15";
-        options = lib.mkDefault "--delete-older-than 21d";
-        randomizedDelaySec = lib.mkDefault "45min";
-      };
-
       # Opinionated: make flake registry and nix path match flake inputs.
       # `nixpkgs` is dropped from the map on purpose: nixpkgs' own
       # misc/nixpkgs-flake.nix pins the `nixpkgs` registry key to whichever
@@ -97,6 +89,20 @@
       # system's nixpkgs input is named or which channel a host builds from.
       registry = lib.mapAttrs (_: flake: { inherit flake; }) (removeAttrs registryInputs [ "nixpkgs" ]);
     };
+
+  # nh clean all prunes both /nix/var/nix/profiles and users' XDG profiles
+  # (~/.local/state/nix/profiles), which nix-collect-garbage skips.
+  programs.nh = {
+    enable = lib.mkDefault true;
+    clean = {
+      enable = lib.mkDefault true;
+      dates = lib.mkDefault "03:15";
+      extraArgs = lib.mkDefault "--keep 5 --keep-since 21d --keep-one";
+    };
+  };
+  systemd.timers.nh-clean = lib.mkIf config.programs.nh.clean.enable {
+    timerConfig.RandomizedDelaySec = lib.mkDefault "45min";
+  };
 
   virtualisation.docker = {
     enable = lib.mkDefault (!smallNode);

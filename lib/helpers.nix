@@ -28,7 +28,6 @@ let
     atuin-sync = "sync shell history with the LAN atuin server";
     chatgpt-linker = "ChatGPT Linker CLI, ultraplan skill and the tunnel serving them";
     dev-tools = "iperf3, clang-tools, par2cmdline and asciinema";
-    nix-gc = "daily nix GC from home-manager";
     rclone = "rclone mounts";
     rclone-downloader = "move Baidu downloads from OpenList into /mnt/data/baidu";
     rclone-progress = "rclone progress logging instead of --log-systemd";
@@ -38,10 +37,6 @@ let
   # Features whose module is gated on something else as well. Without the
   # gate the feature evaluates to nothing, so reject the host instead.
   featureRequirements = {
-    nix-gc = {
-      met = host: host.localCaches != [ ];
-      reason = "needs localCaches, because home.nix only writes nix.conf for hosts with local caches";
-    };
     rclone-downloader = {
       met = host: builtins.elem "rclone" host.features;
       reason = "needs rclone, because the downloader lives in the rclone module";

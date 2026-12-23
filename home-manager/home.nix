@@ -104,11 +104,6 @@ in
   nix = lib.mkIf (localCacheSubstituters != [ ] || hostname == "nixos-ci") {
     package = pkgs.nix;
 
-    gc = lib.mkIf (hasFeature "nix-gc") {
-      automatic = true;
-      dates = "daily";
-      options = "--delete-older-than 7d";
-    };
     settings = {
       # Base config preserved across the home-manager-managed nix.conf.
       experimental-features = [
@@ -224,7 +219,6 @@ in
       ++ lib.optionals (!smallNode) [
         tcpdump # monitor tcp
         cachix
-        nix-search-cli
         lua51Packages.lua
         tree-sitter
         uv # An extremely fast Python package and project manager, written in Rust.
@@ -315,6 +309,7 @@ in
 
   # Enable home-manager and git
   programs.home-manager.enable = true;
+  programs.nh.enable = true;
 
   programs._1password-shell-plugins = {
     # enable 1Password shell plugins for bash, zsh, and fish shell

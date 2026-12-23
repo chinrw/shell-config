@@ -51,16 +51,6 @@
       registry = lib.mapAttrs (_: flake: { inherit flake; }) (removeAttrs flakeInputs [ "nixpkgs" ]);
       nixPath = lib.mapAttrsToList (n: _: "${n}=flake:${n}") flakeInputs;
 
-      gc = {
-        automatic = true;
-        interval = {
-          Weekday = 0;
-          Hour = 3;
-          Minute = 0;
-        };
-        options = "--delete-older-than 30d";
-      };
-
       optimise = {
         automatic = true;
         interval = {
@@ -70,6 +60,21 @@
         };
       };
     };
+
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      interval = [
+        {
+          Weekday = 0;
+          Hour = 3;
+          Minute = 0;
+        }
+      ];
+      extraArgs = "--keep 5 --keep-since 30d --keep-one";
+    };
+  };
 
   # Match the Determinate Systems installer's nixbld GID (30000) instead of
   # nix-darwin's default (350). Without this, activation aborts with

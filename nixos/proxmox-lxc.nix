@@ -50,11 +50,11 @@
     Priority=2500
   '';
 
-  nix.gc = {
+  programs.nh.clean = {
     dates = "weekly";
-    options = "--delete-older-than 14d";
-    randomizedDelaySec = "0";
+    extraArgs = "--keep 5 --keep-since 14d --keep-one";
   };
+  systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "0";
 
   users.groups.users.gid = 100;
   users.groups.kvm.gid = 302;

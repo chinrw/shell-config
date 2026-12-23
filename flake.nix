@@ -597,7 +597,6 @@
             "atuin-sync"
             "chatgpt-linker"
             "dev-tools"
-            "nix-gc"
             "rclone"
             "restic"
             "syncthing"
