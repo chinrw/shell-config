@@ -280,6 +280,7 @@ in
       ]
       ++ lib.optionals (!smallNode && isLinux) [
         conda
+        rustnet
       ]
       ++ lib.optionals (!noGUI) [
         mpv
