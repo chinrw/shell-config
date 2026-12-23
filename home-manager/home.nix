@@ -383,10 +383,9 @@ in
 
     bat = {
       enable = true;
-      extraPackages = with pkgs.bat-extras; [
-        # batgrep
-        # batwatch
-        prettybat
+      # prettybat pulls rustfmt/rustc and LLVM (~3.3 GiB); keep small nodes lean.
+      extraPackages = lib.optionals (!smallNode) [
+        pkgs.bat-extras.prettybat
       ];
     };
 
