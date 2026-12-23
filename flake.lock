@@ -89,11 +89,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797930691,
-        "narHash": "sha256-FWDUxn7csPEpfZ9YcZDM9pbLqSxevZAfwtSZIpZznvs=",
+        "lastModified": 1797977497,
+        "narHash": "sha256-sXwLgkuPxvXiTDD6H9EwxcHGTBqBdEJSauRjjE4RkjY=",
         "owner": "chinrw",
         "repo": "claude-code-nix",
-        "rev": "e3d9a19951fb2c045b6b678486bf479f3344f2d9",
+        "rev": "466daf637de314e1d462ee5f3e412ba298abdfb6",
         "type": "github"
       },
       "original": {
@@ -219,11 +219,11 @@
     "dnsmasq-china-list": {
       "flake": false,
       "locked": {
-        "lastModified": 1797747101,
-        "narHash": "sha256-G6+RzqY5Gc4fVKzT93ZyO1Olkk4ITi9Rg2gMQltRnLA=",
+        "lastModified": 1797957475,
+        "narHash": "sha256-RospqRwwxIuJ1L/WckzV9hNt6KkZZprA7O053PcuDNQ=",
         "owner": "felixonmars",
         "repo": "dnsmasq-china-list",
-        "rev": "96305152fb56383b94faff21fe5c38002d0864d6",
+        "rev": "c931d4bc2e986e48a9dba125cbd14ebb8cd77473",
         "type": "github"
       },
       "original": {
@@ -739,11 +739,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1797954797,
-        "narHash": "sha256-nSL5zugUKXdSbPMozbqKDyxc/YtlGD76zVb/0OuE/yc=",
+        "lastModified": 1797983582,
+        "narHash": "sha256-ZnSegCx5o56k4/fZtGTSRZgYURR/ySMmeFWCYGQFAIo=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0f1ac0e52dbb314c2715947058c5617aad819a51",
+        "rev": "b8df53c97a72a6c0a5598ce5df2a8c84bf0e321a",
         "type": "github"
       },
       "original": {
@@ -887,11 +887,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797881487,
-        "narHash": "sha256-TEIpy9UqFM1xXLSBkAbuaRFYTjgTX+vPrGKmVkW3CZk=",
+        "lastModified": 1797978554,
+        "narHash": "sha256-zOi+bklTGdCSa7ZnDJSBWdLiEIXZQS/P00O0pWEgnHk=",
         "owner": "chinrw",
         "repo": "oracle-nix",
-        "rev": "82de6a59245f512217edfb8287367bfc8e50ea7b",
+        "rev": "ccb3bd184825b5dfed716e46a73ec33d49a6328c",
         "type": "github"
       },
       "original": {
@@ -911,11 +911,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797937231,
-        "narHash": "sha256-aFl5ofACNV8zPONHFZzT60wqoYRzOdgkWFTv2COo2HU=",
+        "lastModified": 1797970292,
+        "narHash": "sha256-nDLSFY559gPKWCf+isHyvlyMfNj3H51gd9TNjl4MPFo=",
         "owner": "pwndbg",
         "repo": "pwndbg",
-        "rev": "af8ea3308bd261aebeea5d9249b19e07847bcbf8",
+        "rev": "229227d526f62112c6eb318c80530c7aa0102482",
         "type": "github"
       },
       "original": {
