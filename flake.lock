@@ -1108,11 +1108,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1797835120,
-        "narHash": "sha256-Ph9e3H6TNobCBdbmrx5K5aYKO0DOmB14YhoeYFpqnKE=",
+        "lastModified": 1797933790,
+        "narHash": "sha256-LOyru8nrKZTjsePC8cDEby9r+7EPZnxp4U5Emy6Z2M8=",
         "owner": "QWERChin",
         "repo": "shiome",
-        "rev": "95db97e49737518731f4f8616edcc575d276f410",
+        "rev": "0f98653355b4ae942215396e10ad0b375c166c0c",
         "type": "github"
       },
       "original": {
