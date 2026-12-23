@@ -8,11 +8,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797828088,
-        "narHash": "sha256-zJVBkLzUXa/5oz0j8bjPcudzaUmTKJNHjXQ5+EqQimU=",
+        "lastModified": 1797995860,
+        "narHash": "sha256-S8C97OWDKA8POtfzsbCBGW749v6YqilgFEf/uT0HSPw=",
         "owner": "1Password",
         "repo": "shell-plugins",
-        "rev": "ee73fd4d6b942b58701dec660f79b5071fb3c622",
+        "rev": "38bde9f6b8ff78dce89c800154aa8353cde57282",
         "type": "github"
       },
       "original": {
@@ -598,11 +598,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797946410,
-        "narHash": "sha256-HA3E7ElnGjT9fcgKNhMvdDkoUuglzTHXdZrkeTp1UIM=",
+        "lastModified": 1797987930,
+        "narHash": "sha256-NpOuHRHsX3lerdY881+0ABeeeQRE3mRMwi5vMFWHVTs=",
         "owner": "chinrw",
         "repo": "neovim-nightly-overlay",
-        "rev": "09a5bd86f73cbd12dfbe32b44c4b2613bfa6067c",
+        "rev": "4f33af0f05abbfee33b3a1ca0a376f63c77feb28",
         "type": "github"
       },
       "original": {
@@ -614,11 +614,11 @@
     "neovim-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797943592,
-        "narHash": "sha256-XOY8oHJtXdK3dB0gQJQMf57mYt8qYt0pZLNatC/VfQo=",
+        "lastModified": 1797987441,
+        "narHash": "sha256-4JsZ9Cnk6O1WY5ChMd7cRkLaQmUodmA2PYZhVVav/Fo=",
         "owner": "neovim",
         "repo": "neovim",
-        "rev": "d30edbe81ca299ca2c47f85ef86b1b53ca220b30",
+        "rev": "21a11130627b2c164bd35e58ba7783979af050ff",
         "type": "github"
       },
       "original": {
@@ -739,11 +739,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1797983582,
-        "narHash": "sha256-ZnSegCx5o56k4/fZtGTSRZgYURR/ySMmeFWCYGQFAIo=",
+        "lastModified": 1798010567,
+        "narHash": "sha256-GqNJQG2dyONBMff0IUcMM2tdDavjwdpu7237ssiMHTU=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "b8df53c97a72a6c0a5598ce5df2a8c84bf0e321a",
+        "rev": "7f824783373f81f0a805ec66e3bab371a589f991",
         "type": "github"
       },
       "original": {
@@ -1090,11 +1090,11 @@
         "rustowl": "rustowl"
       },
       "locked": {
-        "lastModified": 1797917422,
-        "narHash": "sha256-zJEFKDm4NIDrt6K9bn2nvacvV7Qs7ZGtldlcoL7mmZo=",
+        "lastModified": 1798000747,
+        "narHash": "sha256-qsDsWUhIoJ+BOV+Aw0K8pFBx83FjTwS4wdZnpuBRwuM=",
         "owner": "nix-community",
         "repo": "rustowl-flake",
-        "rev": "545856eabee012dd8ba5cf22996091cc7942ee3c",
+        "rev": "8318a041d519f16af19b4394aebb02855d78e67c",
         "type": "github"
       },
       "original": {
