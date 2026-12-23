@@ -31,7 +31,6 @@ let
     rclone = "rclone mounts";
     rclone-downloader = "move Baidu downloads from OpenList into /mnt/data/baidu";
     rclone-progress = "rclone progress logging instead of --log-systemd";
-    restic = "restic backups";
     syncthing = "syncthing with the shared device list";
   };
   # Features whose module is gated on something else as well. Without the

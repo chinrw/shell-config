@@ -3,6 +3,7 @@
   hostname,
   lib,
   pkgs,
+  username,
   ...
 }:
 let
@@ -26,6 +27,7 @@ let
     name = "restic-upload-vm-nix";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.rclone
       pkgs.restic
       pkgs.util-linux
     ];
@@ -46,47 +48,55 @@ let
   };
 in
 {
+  imports = [ (import ../../lib/failure-email.nix).nixos ];
+
   sops.secrets.restic_rclone_conf = {
     sopsFile = ../../secrets/restic-rclone.conf;
     format = "binary";
+    owner = username;
+    group = "users";
+    mode = "0400";
   };
 
-  systemd.user.services.${backupUnit}.Unit.OnSuccess = [ "restic-upload-vm-nix.service" ];
+  systemd.services.${backupUnit}.unitConfig.OnSuccess = [ "restic-upload-vm-nix.service" ];
 
-  systemd.user.services.restic-upload-vm-nix = {
-    Unit = {
-      Description = "Copy shared restic snapshots to 115";
-      After = [
-        "sops-nix.service"
-        "${backupUnit}.service"
-      ];
-      OnFailure = [ "email-failure@%n.service" ];
+  systemd.services.restic-upload-vm-nix = {
+    description = "Copy shared restic snapshots to 115";
+    after = [
+      "network-online.target"
+      "${backupUnit}.service"
+    ];
+    wants = [ "network-online.target" ];
+    onFailure = [ "email-failure@%n.service" ];
+    restartIfChanged = false;
+    unitConfig = {
+      RequiresMountsFor = [ "/mnt/data" ];
       StartLimitIntervalSec = "12h";
       StartLimitBurst = 3;
     };
-    Service = {
+    environment = {
+      RESTIC_REPOSITORY = remoteRepository;
+      RESTIC_PASSWORD_FILE = backup.passwordFile;
+      RESTIC_CACHE_DIR = "/var/cache/restic-upload-vm-nix";
+      RESTIC_PACK_SIZE = "64";
+      RESTIC_COMPRESSION = "max";
+      RESTIC_PROGRESS_FPS = "0.2";
+      RCLONE_CONFIG = config.sops.secrets.restic_rclone_conf.path;
+      # 115 rejects bursts even when the individual uploads are small.
+      RCLONE_TPSLIMIT = "1";
+      RCLONE_TPSLIMIT_BURST = "1";
+    };
+    serviceConfig = {
       Type = "oneshot";
+      User = username;
+      Group = "users";
       ExecStart = lib.getExe upload;
-      Environment = [
-        "RESTIC_REPOSITORY=${remoteRepository}"
-        "RESTIC_PASSWORD_FILE=${backup.passwordFile}"
-        "RESTIC_CACHE_DIR=%C/restic-upload-vm-nix"
-        "RESTIC_PACK_SIZE=64"
-        "RESTIC_COMPRESSION=max"
-        "RESTIC_PROGRESS_FPS=0.2"
-        "RCLONE_CONFIG=${config.sops.secrets.restic_rclone_conf.path}"
-        # 115 rejects bursts even when the individual uploads are small.
-        "RCLONE_TPSLIMIT=1"
-        "RCLONE_TPSLIMIT_BURST=1"
-      ];
       CacheDirectory = "restic-upload-vm-nix";
       CacheDirectoryMode = "0700";
       UMask = "0077";
       Restart = "on-failure";
       RestartSec = "30min";
       RestartMode = "direct";
-      "X-SwitchMethod" = "keep-old";
-      "X-RestartIfChanged" = false;
     };
   };
 }

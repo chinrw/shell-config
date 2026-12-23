@@ -67,9 +67,6 @@ in
     ./programs/oracle.nix
     ./services/git-signing-agent.nix
   ]
-  ++ lib.optionals (hasFeature "restic") [
-    ./programs/restic.nix
-  ]
   ++ lib.optionals (hasFeature "chatgpt-linker") [
     inputs.chatgpt-linker.homeManagerModules.default
     ./programs/chatgpt-linker.nix

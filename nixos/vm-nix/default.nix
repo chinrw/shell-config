@@ -20,6 +20,8 @@
     ./agents.nix
     ./snapshots.nix
     ../services/reclaim-cargo-targets.nix
+    ../services/restic.nix
+    ../services/restic-upload.nix
     inputs.telegram-reader.nixosModules.default
     ../services/flaresolverr.nix
     ./browser-agents.nix
@@ -30,6 +32,8 @@
     })
     # ./proxy.nix
   ];
+
+  services.restic.backups.vm-nix.paths = [ "/mnt/data/Documents/onedrive" ];
 
   services.telegram-reader = {
     enable = true;

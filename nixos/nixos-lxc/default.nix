@@ -1,9 +1,16 @@
-{ lib, ... }:
+{ lib, username, ... }:
 {
   imports = [
     ../proxmox-lxc.nix
     ../services/playroom-flamenco.nix
+    ../services/restic.nix
   ];
+
+  # sops-nix decrypts during activation with nobody to type a passphrase, so
+  # this key must have none.
+  sops.age.keyFile = "/home/${username}/.config/sops/age/keys.txt";
+
+  services.restic.backups.nixos-lxc.timerConfig.OnCalendar = "*-*-* 02:00:00";
 
   hardware.graphics.enable = true;
 

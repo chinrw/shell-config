@@ -137,7 +137,7 @@ nix develop .#hm
 
 All user configurations (`homeConfigurations`) share `home-manager/home.nix`,
 and flags in `flake.nix` (`isServer`, `isPublic`, `noGUI`, `smallNode`,
-`localCaches`) shape each one. Optional pieces such as restic, syncthing or
+`localCaches`) shape each one. Optional pieces such as rclone, syncthing or
 atuin sync are turned on per host through `features`. `lib/helpers.nix` lists
 the valid feature names and rejects unknown ones. `proxy` and `gitProxy` set the
 shell and git proxies.

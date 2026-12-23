@@ -3,27 +3,30 @@
   hostname,
   lib,
   pkgs,
+  username,
   ...
 }:
 let
   backup = config.services.restic.backups.${hostname};
   backupUnit = "restic-backups-${hostname}";
-  home = config.home.homeDirectory;
+  home = config.users.users.${username}.home;
 in
 {
-  imports = [ (import ../../lib/failure-email.nix).homeManager ];
+  imports = [ (import ../../lib/failure-email.nix).nixos ];
 
   sops.secrets.restic_password = {
     sopsFile = ../../secrets/restic-password;
     format = "binary";
+    owner = username;
+    group = "users";
+    mode = "0400";
   };
-
-  services.restic.enable = true;
 
   services.restic.backups.${hostname} = {
     initialize = false;
     repository = "/mnt/data/backup/restic";
     passwordFile = config.sops.secrets.restic_password.path;
+    user = username;
 
     paths = [
       "${home}/Documents"
@@ -93,28 +96,26 @@ in
     ];
   };
 
-  systemd.user.services.${backupUnit} = {
-    Unit = {
-      After = [ "sops-nix.service" ];
-      OnFailure = [ "email-failure@%n.service" ];
+  systemd.services.${backupUnit} = {
+    onFailure = [ "email-failure@%n.service" ];
+    unitConfig = {
+      RequiresMountsFor = [ "/mnt/data" ];
       StartLimitIntervalSec = "12h";
       StartLimitBurst = 3;
     };
-    Service = {
+    environment = {
       # Larger packs reduce the number of uploads through OpenList's 115 backend.
-      Environment = [
-        "RESTIC_PACK_SIZE=64"
-        "RESTIC_COMPRESSION=max"
-      ];
+      RESTIC_PACK_SIZE = "64";
+      RESTIC_COMPRESSION = "max";
+    };
+    serviceConfig = {
+      Group = "users";
       # Exit 3 still saves a snapshot, although some source files were unreadable.
       SuccessExitStatus = "3";
       Restart = "on-failure";
       RestartSec = "30min";
       # Notify only after the retry limit is exhausted.
       RestartMode = "direct";
-      # Switching Home Manager must not interrupt or start a backup.
-      "X-SwitchMethod" = "keep-old";
-      "X-RestartIfChanged" = lib.mkForce false;
     };
   };
 }

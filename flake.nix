@@ -532,12 +532,10 @@
             "atuin-sync"
             "chatgpt-linker"
             "dev-tools"
-            "restic"
           ];
           extraModules = [
             (import ./home-manager/services/dsh-web.nix { listenAddress = "192.168.0.242"; })
             { programs.codex.settings.agents.max_concurrent_threads_per_session = 8; }
-            { services.restic.backups.nixos-lxc.timerConfig.OnCalendar = "*-*-* 02:00:00"; }
           ];
         };
         "chin39@media-lxc" = helpers.mkHome {
@@ -551,10 +549,6 @@
             "rclone"
             "rclone-downloader"
             "rclone-progress"
-            "restic"
-          ];
-          extraModules = [
-            { services.restic.backups.media-lxc.timerConfig.OnCalendar = "*-*-* 02:30:00"; }
           ];
         };
         "chin39@proxmox" = helpers.mkHome {
@@ -598,13 +592,10 @@
             "chatgpt-linker"
             "dev-tools"
             "rclone"
-            "restic"
             "syncthing"
           ];
           extraModules = [
             (import ./home-manager/services/dsh-web.nix { listenAddress = "192.168.0.240"; })
-            ./home-manager/programs/restic-upload.nix
-            { services.restic.backups.vm-nix.paths = [ "/mnt/data/Documents/onedrive" ]; }
           ];
         };
         "chin39@macos" = helpers.mkHome {
