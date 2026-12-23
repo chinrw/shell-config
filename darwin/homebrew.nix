@@ -38,6 +38,9 @@ in
     brews = [
       "bpython"
       "carthage"
+      # rustnet in nixpkgs only declares lib.platforms.linux; Homebrew ships a
+      # working macOS bottle with PKTAP support.
+      "rustnet"
       # samba on nixpkgs aarch64-darwin fails its bundled tests; the brew
       # bottle is the path of least resistance.
       "samba"
