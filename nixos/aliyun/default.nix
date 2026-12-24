@@ -80,15 +80,8 @@
       "https://mirrors.ustc.edu.cn/nix-channels/store?priority=39"
       "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
     ];
-    require-sigs = true;
-    # Small cloud server: avoid retaining build-only outputs and derivations.
-    keep-outputs = lib.mkForce false;
-    keep-derivations = lib.mkForce false;
-    min-free = 2 * 1024 * 1024 * 1024;
-    max-free = 6 * 1024 * 1024 * 1024;
     max-jobs = 1;
     cores = 2;
-    connect-timeout = 5;
     stalled-download-timeout = 15;
   };
 }

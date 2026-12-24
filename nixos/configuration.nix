@@ -65,8 +65,13 @@
         nix-path = nixPathEntries;
 
         trusted-users = [ "chin39" ];
-        keep-outputs = true;
-        keep-derivations = true;
+        keep-outputs = lib.mkDefault (!smallNode);
+        keep-derivations = lib.mkDefault (!smallNode);
+        connect-timeout = lib.mkDefault 5;
+        stalled-download-timeout = lib.mkDefault 30;
+        fallback = lib.mkDefault true;
+        log-lines = lib.mkDefault 25;
+        http-connections = lib.mkDefault 50;
         # access-tokens = "@config.sops.secrets.path";
       }
       # Local binary caches selected per-host via `localCaches` in flake.nix and
