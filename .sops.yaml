@@ -69,17 +69,6 @@ creation_rules:
       - age:
           - *admin
           - *vm-nix
-  - path_regex: secrets/xray\.conf$
-    key_groups:
-      - age:
-          - *admin
-          - *vm-nix
-          - *media-lxc
-  - path_regex: secrets/lanraragi\.env$
-    key_groups:
-      - age:
-          - *admin
-          - *media-lxc
   - path_regex: secrets/stocks(\.env|-deploy-key)$
     key_groups:
       - age:
@@ -90,11 +79,6 @@ creation_rules:
       - age:
           - *admin
           - *media-lxc
-  - path_regex: secrets/mac_xray\.conf$
-    key_groups:
-      - age:
-          - *admin
-          - *macos
   - path_regex: secrets/(clash\.yaml|xray_upstream\.conf)$
     key_groups:
       - age:
