@@ -1,6 +1,8 @@
 {
   "pi-fff.json" = {
     mode = "override";
+    # Launching pi from $HOME would otherwise index FUSE mounts such as ~/mounts/alist.
+    enableHomeDirScanning = false;
   };
   "pi-cc-extensions.json" = {
     mode = "on";

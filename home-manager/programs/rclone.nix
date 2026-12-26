@@ -151,6 +151,8 @@ let
     };
 in
 {
+  # Keep rg, fd, and fff out of FUSE mounts under $HOME when invoked from ~.
+  home.file.".ignore".text = "mounts/\n";
 
   systemd.user.services = lib.attrsets.mergeAttrsList [
     (rcloneService {
