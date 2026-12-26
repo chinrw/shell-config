@@ -1,0 +1,22 @@
+--- a/MediaBrowser.Model/Dlna/StreamInfo.cs
++++ b/MediaBrowser.Model/Dlna/StreamInfo.cs
+@@ -1237,4 +1237,19 @@
+         var subtitleProfile = StreamBuilder.GetSubtitleProfile(MediaSource, stream, subtitleProfiles, PlayMethod, transcoderSupport, Container, SubProtocol);
++
++        // Android TV's Matroska extractor reads zlib-compressed SubRip packets as UTF-8.
++        // Serve the text separately so FFmpeg unpacks it without remuxing the video.
++        if (DeviceProfile.Name == "AndroidTV-Default"
++            && PlayMethod == PlayMethod.DirectPlay
++            && MediaSource.Protocol == MediaProtocol.File
++            && Container is "mkv" or "matroska"
++            && stream.Codec is "subrip" or "srt"
++            && subtitleProfile.Method == SubtitleDeliveryMethod.Embed
++            && transcoderSupport.CanExtractSubtitles(stream.Codec))
++        {
++            subtitleProfile = Array.Find(subtitleProfiles, p => p.Method == SubtitleDeliveryMethod.External
++                && p.Format == stream.Codec && p.SupportsLanguage(stream.Language)) ?? subtitleProfile;
++        }
++
+         var info = new SubtitleStreamInfo
+         {
+             IsForced = stream.IsForced,

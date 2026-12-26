@@ -21,6 +21,9 @@ in
 
   services.jellyfin = {
     enable = true;
+    package = pkgs.jellyfin.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./jellyfin-android-tv-subrip.patch ];
+    });
     user = "chin39";
     group = "users";
     dataDir = "${stateDir}/config-jellyfin";
