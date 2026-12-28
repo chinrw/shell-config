@@ -2,6 +2,6 @@
   "auto-bangumi": {
     "repository": "ghcr.io/estrellaxd/auto_bangumi",
     "tag": "latest",
-    "digest": "sha256:d2e2955b5e4caf345b4325db7bee150e861afaae5911181e5bd5646ddbcb66be"
+    "digest": "sha256:82546e13e7212f28e216f9a862e9f854c5972897a24748f5b444c1c13272865b"
   }
 }
