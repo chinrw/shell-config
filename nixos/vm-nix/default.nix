@@ -26,6 +26,7 @@
     ../services/flaresolverr.nix
     ./browser-agents.nix
     ../services/tailscale-exit-proxy.nix
+    (import ../services/xray.nix { secretName = "xray"; })
     (import ../services/mihomo.nix {
       lanAddress = "192.168.0.240";
       lanSocksUdp = false;
@@ -166,6 +167,10 @@
     defaultSopsFormat = "yaml";
 
     secrets = {
+      xray = {
+        owner = "root";
+        path = "/etc/xray/xray_client.json";
+      };
       "wg-vm-nix/privatekey" = { };
       "ssh_pub_key" = { };
       "access-tokens" = { };
@@ -195,19 +200,6 @@
       "--netfilter-mode=nodivert"
       "--advertise-exit-node"
     ];
-  };
-  sops.secrets."xray" = {
-    owner = "root";
-    sopsFile = ../../secrets/xray_upstream.conf;
-    path = "/etc/xray/xray_client.json";
-    format = "binary";
-    restartUnits = [ "xray.service" ];
-  };
-
-  services.xray = {
-    enable = true;
-    package = pkgs.xray;
-    settingsFile = config.sops.secrets."xray".path;
   };
 
   services = {

@@ -1,19 +1,12 @@
-{ config, pkgs, ... }:
 {
   imports = [
     ../services/adguardhome.nix
+    (import ../services/xray.nix { secretName = "xray.json"; })
     (import ../services/mihomo.nix {
       lanAddress = "192.168.0.241";
       lanSocksUdp = true;
     })
   ];
-
-  sops.secrets."xray.json" = {
-    sopsFile = ../../secrets/xray_upstream.conf;
-    format = "binary";
-    mode = "0400";
-    restartUnits = [ "xray.service" ];
-  };
 
   networking.proxy = {
     default = "http://127.0.0.1:10809";
@@ -53,11 +46,5 @@
 
   services.dnscrypt-proxy.settings = {
     ignore_system_dns = true;
-  };
-
-  services.xray = {
-    enable = true;
-    package = pkgs.xray;
-    settingsFile = config.sops.secrets."xray.json".path;
   };
 }
