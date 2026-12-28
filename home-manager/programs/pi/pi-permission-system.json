@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/gotgenes/pi-packages/main/packages/pi-permission-system/schemas/permissions.schema.json",
-  "yoloMode": false,
+  "authorizerChain": ["permission-judge"],
   "commandEffects": {
     "git": {
       "unlessOption": ["--output"],
@@ -65,6 +65,7 @@
       "~/.npmrc": "deny",
       "~/.pypirc": "deny",
       "~/.pi/agent/auth.json": "deny",
+      "~/.pi/agent/models.json": "deny",
       "~/.pi/agent/mcp-oauth": "deny",
       "~/.pi/agent/mcp-oauth/*": "deny",
       "~/.codex/auth.json": "deny",
@@ -83,7 +84,7 @@
       "/private/tmp/*": "allow"
     },
     "bash": {
-      "*": "allow",
+      "*": "ask",
       "rm -rf *": "ask",
       "rm -fr *": "ask",
       "sudo *": "ask",

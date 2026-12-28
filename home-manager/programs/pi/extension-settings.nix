@@ -1,4 +1,13 @@
 {
+  "subagents-worktrees.json".worktreeAgents = [ "worker-wt" ];
+  "extensions/pi-permission-classifier/config.json" = {
+    mode = "llm";
+    provider = "commandcode";
+    model = "deepseek/deepseek-v4.1-flash";
+    timeoutMs = 30000;
+    verdicts = "allow-deny-defer";
+    onError = "defer";
+  };
   "pi-fff.json" = {
     mode = "override";
     # Launching pi from $HOME would otherwise index FUSE mounts such as ~/mounts/alist.
@@ -143,7 +152,6 @@
               };
               colorModes = {
                 pi-permission-system = "zentui";
-                pi-automode = "zentui";
                 usage = "zentui";
               };
             };

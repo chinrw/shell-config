@@ -5,19 +5,23 @@
   ...
 }:
 let
+  # The worktree provider needs the subagent core already loaded.
+  approvalPackages = [
+    "npm:@gotgenes/pi-subagents"
+    "npm:@gotgenes/pi-subagents-worktrees"
+    {
+      # Only the CommandCode adapter should register the judge.
+      source = "npm:pi-permission-classifier";
+      extensions = [ ];
+    }
+    "./permission-judge.ts"
+    "npm:@gotgenes/pi-permission-system"
+  ];
   seedSettings = {
     theme = "tomorrow-night";
     defaultThinkingLevel = "high";
     steeringMode = "one-at-a-time";
     hideThinkingBlock = true;
-    subagents.agentOverrides = {
-      context-builder.model = "";
-      planner.model = "";
-      researcher.model = "";
-      reviewer.model = "";
-      scout.model = "";
-      worker.model = "";
-    };
     treeFilterMode = "default";
     terminal.showTerminalProgress = true;
     transport = "auto";
@@ -60,18 +64,16 @@ in
       "npm:@tmustier/pi-ralph-wiggum"
       "npm:@victor-software-house/pi-curated-themes"
       "npm:pi-cc-extensions"
-      "npm:@tintinweb/pi-subagents"
       "npm:@tintinweb/pi-tasks"
       "npm:@ff-labs/pi-fff"
-      "npm:@gotgenes/pi-permission-system"
       "npm:@ayulab/pi-rewind"
       "npm:@narumitw/pi-lsp"
       "npm:pi-zentui"
       "npm:@gamaraan/next-prompt"
-      "npm:@czottmann/pi-automode"
       "npm:@quintinshaw/pi-dynamic-workflows"
       "npm:pi-commandcode-provider"
-    ];
+    ]
+    ++ approvalPackages;
     extraPackages = with pkgs; [
       nodejs
       bun
@@ -107,6 +109,20 @@ in
     };
   };
 
+  home.file.".pi/agent/permission-judge.ts".source = ./permission-judge.ts;
+
+  # Existing role files are user-editable; seed only missing roles.
+  home.activation.piAgentRoles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    dest="$HOME/.pi/agent/agents"
+    run mkdir -p "$dest"
+    for role in ${./agents}/*.md; do
+      target="$dest/''${role##*/}"
+      if [[ ! -e "$target" && ! -L "$target" ]]; then
+        run install -m600 "$role" "$target"
+      fi
+    done
+  '';
+
   # Keep local preferences and providers, but enforce declared model limits.
   home.activation.piPreferences = lib.hm.dag.entryAfter [ "piCodingAgentMutableSettings" ] (
     lib.concatStringsSep "\n" (
@@ -120,7 +136,31 @@ in
             mode = "600";
             path = "${config.programs.pi-coding-agent.configDir}/${name}";
             staticSettings = pkgs.writeText "pi-${builtins.baseNameOf name}" (builtins.toJSON defaults);
-            jqOperation = if name == "models.json" then "$dynamic * $static" else "$static * $dynamic";
+            jqOperation =
+              if name == "settings.json" then
+                # Home Manager preserves old entries and their positions. Retire
+                # the old gates and keep the providers in dependency order.
+                ''
+                  $static * $dynamic
+                  | ${builtins.toJSON approvalPackages} as $approval
+                  | .packages |= (. - $approval + $approval)
+                  | .packages |= map(select(
+                      (if type == "string" then . else .source end) as $src
+                      | ($src | test("^npm:(@tintinweb/pi-subagents|@czottmann/pi-automode)(@.*)?$")
+                          or test("/[.]pi/managed-approval/")
+                          or test("/[.]pi/approval-plugins/((subagents|worktrees)-[^/]+/node_modules/@gotgenes/pi-subagents(-worktrees)?|classifier-[^/]+/permission-judge[.]ts)$")) | not
+                    ))
+                ''
+              else if name == "subagents-worktrees.json" then
+                # Replacing the list would silently run some isolated roles in the parent checkout.
+                ''
+                  $dynamic
+                  | .worktreeAgents |= ((. // []) as $local | $local + ($static.worktreeAgents - $local))
+                ''
+              else if name == "models.json" then
+                "$dynamic * $static"
+              else
+                "$static * $dynamic";
           }
         )
         (
@@ -147,7 +187,8 @@ in
       jqOperation = ''
         $dynamic
         | ."$schema" = $static."$schema"
-        | .yoloMode = $static.yoloMode
+        | del(.yoloMode)
+        | .authorizerChain = $static.authorizerChain
         | .commandEffects |= (
             (if . == null then {} else . end)
             | .git = ((.git // {}) * $static.commandEffects.git)
