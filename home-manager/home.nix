@@ -190,7 +190,7 @@ in
 
         btop # system monitor
         htop
-        master.glances
+        glances
 
         rclone
         dua
