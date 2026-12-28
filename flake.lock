@@ -488,11 +488,11 @@
     "humanizer": {
       "flake": false,
       "locked": {
-        "lastModified": 1797724065,
-        "narHash": "sha256-LkiE6+WiOdE63mXAQ8EtwQYUcwnTrd+umYNxEWCXtfU=",
+        "lastModified": 1798472263,
+        "narHash": "sha256-vsXklwoKTgM9bn4OaezJYIOR2olcEf6mItOBPodtw3I=",
         "owner": "blader",
         "repo": "humanizer",
-        "rev": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+        "rev": "bff6e07d4865aec6260a0e60e04fce6c420db92a",
         "type": "github"
       },
       "original": {
@@ -739,11 +739,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1798465808,
-        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+        "lastModified": 1798473257,
+        "narHash": "sha256-eO1dC+LkgpeV4S6C/6eICC89drwhRIvyvvD9hEU+khk=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "rev": "76a7d06a10ce1d91784ec810ef72586d2d8097e5",
         "type": "github"
       },
       "original": {
