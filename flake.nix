@@ -535,7 +535,6 @@
           ];
           extraModules = [
             (import ./home-manager/services/dsh-web.nix { listenAddress = "192.168.0.242"; })
-            { programs.codex.settings.agents.max_concurrent_threads_per_session = 8; }
           ];
         };
         "chin39@media-lxc" = helpers.mkHome {

@@ -49,12 +49,15 @@ in
       model_auto_compact_token_limit = 700000;
       personality = "none";
       approvals_reviewer = "auto_review";
+      check_for_update_on_startup = false;
+      agents.max_concurrent_threads_per_session = 8;
       features.memories = true;
       plugins."superpowers@openai-curated".enabled = false;
       plugins."figma@openai-curated-remote".enabled = false;
       plugins."sites@openai-curated-remote".enabled = false;
       plugins."work-pets@openai-curated-remote".enabled = false;
       tui = {
+        collapse_turn_details = true;
         status_line = [
           "model-with-reasoning"
           "current-dir"
