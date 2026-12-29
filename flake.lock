@@ -23,11 +23,11 @@
     },
     "agent-skills": {
       "locked": {
-        "lastModified": 1798458209,
-        "narHash": "sha256-rcEWZifLaL/m8lwhiIa/wNgPQzTAWOAzS2W5BXAKRyk=",
+        "lastModified": 1798510591,
+        "narHash": "sha256-1gdQXPGQwasS8CnqTbPVSeRh9fRPX18LeORD+Cm3JTo=",
         "owner": "chinrw",
         "repo": "agent-skills",
-        "rev": "21a1ae9abfa96878cd052183986bde380d8140cb",
+        "rev": "53331a42f9bb47d4f27a73a58629f74705a5a415",
         "type": "github"
       },
       "original": {
