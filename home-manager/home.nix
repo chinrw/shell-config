@@ -242,7 +242,7 @@ in
         aria2 # downloader
         binsider # Analyze ELF binaries like a boss 😼🕵️‍♂️
         hyperfine # A command-line benchmarking tool
-        master.devenv # Fast, Declarative, Reproducible, and Composable Developer Environments
+        devenv # Fast, Declarative, Reproducible, and Composable Developer Environments
         restic # Fast, secure, efficient backup program
         unar
         rustowl
