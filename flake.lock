@@ -8,11 +8,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798669143,
-        "narHash": "sha256-rbqUp4q+wIF+0rQXV+kuqqfESXc9O/+CSUwH4lYiynU=",
+        "lastModified": 1798687614,
+        "narHash": "sha256-qYtnmRWYIX89d7zow0z/Apl+t2/b91BNcKMZ1cwS/u0=",
         "owner": "1Password",
         "repo": "shell-plugins",
-        "rev": "a14789cec6977284d474474c1654b93339230a54",
+        "rev": "7a3f33a9c386669813d51ca1d5c97e271db06b92",
         "type": "github"
       },
       "original": {
@@ -44,11 +44,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798624708,
-        "narHash": "sha256-eac0G/+5VNxV8F5+WiJXN071xu3Ctfdp3KS7ZCCQGMA=",
+        "lastModified": 1798701887,
+        "narHash": "sha256-aHE6XpcJMZHY4VEkCOu1q2/IaCmSMCWdmYwRG5rkL2w=",
         "owner": "chinrw",
         "repo": "agy-cli-nix",
-        "rev": "9ab041caede1a1b68880f80950dc0f410c7dc207",
+        "rev": "3949e8bc965ab262004328c25418a657e7aade68",
         "type": "github"
       },
       "original": {
@@ -235,11 +235,11 @@
     "everything-claude-code": {
       "flake": false,
       "locked": {
-        "lastModified": 1798647420,
-        "narHash": "sha256-4WgRIoQLlgXPgipm9q2UPK0aGms4poIh8b1a1WQnDzI=",
+        "lastModified": 1798702936,
+        "narHash": "sha256-4bZa0c/jKnAjNk3wF4st6pp/+yRvHNJ4DN6YMeYXVEQ=",
         "owner": "affaan-m",
         "repo": "everything-claude-code",
-        "rev": "e6e43109fa6c1226ccdfa479bb968d3fa311b21e",
+        "rev": "7e3676fc8a22ccf69e78c358bf08357f931130bb",
         "type": "github"
       },
       "original": {
@@ -598,11 +598,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798664756,
-        "narHash": "sha256-eQirSSo+b82WjMswGaBvrhPMwxn1nmiPHdOe4b9/9C0=",
+        "lastModified": 1798693506,
+        "narHash": "sha256-8UGde5HptADVfZaKsKt1GM55slVGFPmaocfwDUWMVE4=",
         "owner": "chinrw",
         "repo": "neovim-nightly-overlay",
-        "rev": "c093861527878bb90f359a388acd4a2cbe2fe4d9",
+        "rev": "31c43bc897ce6649b4a596228d608d19ddb26bff",
         "type": "github"
       },
       "original": {
@@ -614,11 +614,11 @@
     "neovim-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798662627,
-        "narHash": "sha256-Uzs3nwuxcr+Lpep19uHcATJtgPZGTRy+zxRPZYSgVu0=",
+        "lastModified": 1798690129,
+        "narHash": "sha256-KVYNWYUV9EU27RYNOJzdsGahMVzncLuoi4YEyfTfW3E=",
         "owner": "neovim",
         "repo": "neovim",
-        "rev": "ca15f20718d9f4aa4e29590473733680427f7521",
+        "rev": "1a0066bb3f20bb0622d675655ce1c31ae2e581c6",
         "type": "github"
       },
       "original": {
@@ -739,11 +739,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1798674360,
-        "narHash": "sha256-8SL7dCsXp4UAhYPtjIQ1oWVI9Yx1YlMaad1V+rwYKd8=",
+        "lastModified": 1798703342,
+        "narHash": "sha256-JM9wVj6V3gnJEIuS0tCLxEqDuEZlUsOkhgk7X8ja5iY=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "5e711f1917dbb5940aaf4b61f6cdf619d9972241",
+        "rev": "d2764391f6c6c829faded73d4246a7296b9e09f3",
         "type": "github"
       },
       "original": {
@@ -1090,11 +1090,11 @@
         "rustowl": "rustowl"
       },
       "locked": {
-        "lastModified": 1798523016,
-        "narHash": "sha256-xyvQZ81yY2JeRa6XClA9W2Y9F1sJFwBr8vcYgbK315c=",
+        "lastModified": 1798692555,
+        "narHash": "sha256-yBXc6YSBfje0p/pJ3g+ubzYewAeK9I8WnCBtETTWOpw=",
         "owner": "nix-community",
         "repo": "rustowl-flake",
-        "rev": "75ee75685829494e703178f69823838432ca1de3",
+        "rev": "d3cc75e36f9d23903049ce307c10e38743d89162",
         "type": "github"
       },
       "original": {
@@ -1372,11 +1372,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798630529,
-        "narHash": "sha256-tIsyxKX6UQrsuatquvn2LtxPvdbUw7W2IxJvIB4dkOE=",
+        "lastModified": 1798703473,
+        "narHash": "sha256-7MQ7sErBtd1LdLCuL2Bn0Mxxu/ifjmxnqxnDskczDsc=",
         "owner": "sxyazi",
         "repo": "yazi",
-        "rev": "adeca345947c414e9d33940e742d43725bf05071",
+        "rev": "7bce957fa27c35bee3f83fc94e920beeb9849e5b",
         "type": "github"
       },
       "original": {
