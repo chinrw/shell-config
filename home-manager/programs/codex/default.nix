@@ -50,7 +50,7 @@ in
       personality = "none";
       approvals_reviewer = "auto_review";
       check_for_update_on_startup = false;
-      agents.max_concurrent_threads_per_session = 8;
+      agents.max_concurrent_threads_per_session = 16;
       features.memories = true;
       plugins."superpowers@openai-curated".enabled = false;
       plugins."figma@openai-curated-remote".enabled = false;
